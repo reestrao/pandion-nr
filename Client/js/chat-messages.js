@@ -171,7 +171,7 @@ function onMessage ( Message )
 	Resize();
 }
 
-/* Example code to get the avatar of the message sender
+ /*Example code to get the avatar of the message sender
 var SenderAvatar = '';
 if ( SessionTracker.Occupants )
 {
@@ -285,7 +285,7 @@ function DrawMessage ( StyleClass, Message, TimeStyleClass, Time )
 	Col.className = StyleClass;
 
 	SessionTracker.Container.DOM.MessageToHTMLElement( Message, Col );
-
+	
 	if ( Time )
 	{
 		Col = Row.insertCell(-1);

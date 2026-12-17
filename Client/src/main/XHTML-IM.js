@@ -201,15 +201,21 @@ function FilterNode ( Message, HTMLElement, XMLTag )
 			 */
 			if ( AttributeName == 'style' )
 			{
-				var Style = Attributes( i ).value
+				// Проверяем настройку: если разрешено — применяем стили
+				if (external.globals('cfg').Item('senderstyles').toString() == 'true')
+				{
+					var Style = Attributes( i ).value
 					// Unescape characters
 					.replace(/\\([0-9a-f]{6}|(?:[0-9a-f]{1,5}\s?))/gi, function (fullMatch, hexCodeMatch) {
 						return String.fromCharCode(parseInt(hexCodeMatch, 16))
 					})
 					// Strip comments
 					.replace(/\/\*.*?(?:(?:\*\/)|$)/g, "");
-				if ( ! BlackProtocolsRegEx.test( Style ) && ! BlackStylesRegEx.test( Style ) )
-					NodeHTMLElement.style.cssText = Style;
+					if ( ! BlackProtocolsRegEx.test( Style ) && ! BlackStylesRegEx.test( Style ) )
+						NodeHTMLElement.style.cssText = Style;
+				}
+				// Иначе — полностью игнорируем атрибут style
+				continue;
 			}
 			/* Security check on protocol
 			 */
@@ -263,27 +269,72 @@ function FilterNode ( Message, HTMLElement, XMLTag )
  */
 function FilterHyperlinks ( Message, HTMLElement, MessageText )
 {
-	var PathExpression = /(?:([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})|(?:(?:(news|telnet|nttp|file|http|ftp|https|irc|callto):\/\/)|(www|ftp)[-a-z0-9]*\.)[-a-z0-9\.]+)(?::[0-9]*)?(?:\/(?:[-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*)?(?:(?:[(\[{][-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*[)\]}])*)?[-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*)?/im; // 1. IP address, 2. protocol, 3. www or ftp
+	var PathExpression = /(?:(?:(?:(news|telnet|nttp|file|http|ftp|https|irc|callto):\/\/)|(www|ftp)[-a-z0-9]*\.)[-a-z0-9\.]+)(?::[0-9]*)?(?:\/(?:[-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*)?(?:(?:[(\[{][-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*[)\]}])*)?[-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*)?/im; // 2. protocol, 3. www or ftp
+	var PathExpression2 = /(?:[a-z]:\\|\\\\)[^<>"|*?]+/im; // Пути к папкам и файлам Windows
 	var AddressExpression1 = /(?:(xmpp|mailto):)?[a-z0-9\u0080-\u1FFF\u2070-\uD7AF\uF900-\uFDFF\uFE70-\uFEFF!#$%*+=?^_`{|}~-]+(?:\.[a-z0-9\u0080-\u1FFF\u2070-\uD7AF\uF900-\uFDFF\uFE70-\uFEFF!#$%*+=?^_`{|}~-]+)*(@)(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:(\?)(?:[-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*)?(?:(?:[(\[{][-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*[)\]}])*)?[-a-z0-9_\$\.\+\!\*,;:@&=\?\/~\#\%]*)?/im; // 1. protocol, 2. '@' symbol, 3. '?' symbol
 	var AddressExpression2 = /(@)([^\s*_-].*?)(?=\s|$)/im;
 	
 	var Result = null;
-	while ( Result = ( PathExpression.exec( MessageText ) || AddressExpression1.exec( MessageText ) || AddressExpression2.exec( MessageText )) )
+	while ( Result = ( PathExpression.exec( MessageText ) || PathExpression2.exec( MessageText ) || AddressExpression1.exec( MessageText ) || AddressExpression2.exec( MessageText )) )
 	{
 		FilterEmoticons( Message, HTMLElement, MessageText.substr( 0, Result.index ) );
 		MessageText = MessageText.substr( Result.lastIndex );
 
 		var Hyperlink = document.createElement( 'A' );
 		Hyperlink.href = Result[0];
+		
+		// Исправленная логика определения протокола
 		if ( Result[1] == '@' )
+		{
+			// AddressExpression2 сработал - это часть после @ (упоминание пользователя)
 			Hyperlink.href = 'xmpp:' + Result[2] + '@' + external.globals( 'cfg' ).Item( 'server' );
+		}
 		else if ( Result[2] == '@' )
-			if ( Result[1].length == 0 )
-				Hyperlink.href = 'xmpp:' + Result[0];
-		else if ( Result[1].length > 0 || Result[3] == 'www' )
-			Hyperlink.href = 'http://' + Result[0];
-		else if ( Result[3] == 'ftp' )
-			Hyperlink.href = 'ftp://' + Result[0];
+		{
+			// AddressExpression1 сработал - нашли @ в адресе
+			if ( Result[1] && Result[1].length > 0 )
+			{
+				// Протокол явно указан (xmpp или mailto)
+				Hyperlink.href = Result[1] + ':' + Result[0];
+			}
+			else
+			{
+				// Протокол не указан — определяем по доменной части
+				var domainPart = Result[0].split('@')[1] || '';
+				domainPart = domainPart.toLowerCase();
+				
+				// Проверяем наличие ключевых слов для XMPP
+				if (domainPart.indexOf('jabber') !== -1 || 
+				    domainPart.indexOf('xmpp') !== -1 || 
+				    domainPart.indexOf('.im') !== -1 || 
+				    domainPart.indexOf('conference') !== -1)
+				{
+					Hyperlink.href = 'xmpp:' + Result[0];
+				}
+				else
+				{
+					Hyperlink.href = 'mailto:' + Result[0];
+				}
+			}
+		}
+		else if ( Result[1] && Result[1].length > 0 )
+		{
+			// Явно указан протокол (http, ftp и т.д.)
+			if ( Result[1] == 'www' )
+				Hyperlink.href = 'http://' + Result[0];
+			else if ( Result[1] == 'ftp' )
+				Hyperlink.href = 'ftp://' + Result[0];
+			// остальные протоколы уже включают ://
+		}
+		else if ( Result[3] )
+		{
+			// www или ftp без протокола
+			if ( Result[3] == 'www' )
+				Hyperlink.href = 'http://' + Result[0];
+			else if ( Result[3] == 'ftp' )
+				Hyperlink.href = 'ftp://' + Result[0];
+		}
+		
 		Hyperlink.innerText = Result[0];
 		Hyperlink.attachEvent( 'oncontextmenu', HyperlinkMenu );
 		Hyperlink.attachEvent( 'onclick', HyperlinkClick );

@@ -22,7 +22,15 @@ function dial_logout ()
 	for ( var i = 0; i < keys.length; i++ )
 		if ( keys[i] != 'stderr' && keys[i] != 'MainWindow' )
 			external.windows( keys[i] ).close();
-
+	
+	var OneWindowMode = external.globals( 'cfg' ).Item( 'onewindow' ).toString() == 'true';
+	if ( OneWindowMode )
+	{
+		external.globals( 'ChatSessionPool' ).Clear();
+		external.globals( 'ClientRoster' ).Clear();
+		DestroyOneWindowIframe();
+	}
+	
 	SettingsSave();
 	SaveCommonProfile();
 	dial_login();

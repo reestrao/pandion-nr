@@ -72,4 +72,10 @@ function LoadProfile ( Address )
 	/* Set the path of Open Trackers
 	*/
 	external.globals( 'OpenTrackersFile' ) = external.globals( 'usersdir' ) + 'Profiles\\' + Address.ShortAddress() + '\\opentrackers.xml';
+
+	// Установить время бездействия в качестве глобальной переменной
+	external.globals( 'idletime' ) = cfg('idletime');
+	
+	// Пересоздаём менеджер (сенсоры прочитают новое значение external.globals('idletime'))
+	external.globals('RestartIdleManager')();
 }

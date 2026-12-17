@@ -167,6 +167,7 @@
 
    <code id="menu_tray_about">&amp;About ${0}</code>
    <code id="menu_tray_settings">&amp;Settings</code>
+   <code id="tray_message">Incoming messages from:</code>
 
    <code id="wnd_autoupdate">Updating ${0}</code>
    <code id="wnd_vcard_edit">User Information</code>
@@ -1328,6 +1329,10 @@
      <title>Show what you are thinking or doing</title>
      <accessKey>e</accessKey>
    </item>
+   <item id="btn-history">
+     <title>Message History</title>
+     <accessKey></accessKey>
+   </item>
    <item id="btn-font">
      <title>Change the text color or type</title>
      <accessKey>o</accessKey>
@@ -1346,6 +1351,9 @@
    </item>
    <item id="txt-emoticons">
      <innerText>Emoticons</innerText>
+   </item>
+   <item id="txt-history">
+     <innerText>History</innerText>
    </item>
    <item id="txt-font">
      <innerText>Font</innerText>
@@ -1733,6 +1741,39 @@
    <code id="error-item-not-found">Item Not Found: Room is locked</code>
   </window>
   <window name="preferences">
+	<item id="txt_onewindow">
+	  <innerText>Chats and roster in one window (Restart requires)</innerText>
+	</item>
+	<item id="txt_onlytray">
+	  <innerText>Put in tray on close</innerText>
+	</item>
+	<item id="txt_tabiconmode">
+	  <innerText>Show in chat tabs:</innerText>
+	</item>
+	<item id="txt_tabmodeavatar">
+	  <innerText>Avatar</innerText>
+	</item>
+	<item id="txt_tabmodestatus">
+	  <innerText>Status</innerText>
+	</item>
+    <item id="txt_idletime">
+      <innerText>Automatically change the status to "Away" via:</innerText>
+    </item>
+    <item id="txt_idleminutes">
+      <innerText>minutes (0 - never)</innerText>
+    </item>
+	<item id="txt_historylimit">
+	  <innerText>The size of the preloaded story:</innerText>
+	</item>
+	<item id="txt_messagescount">
+	  <innerText>messages</innerText>
+	</item>
+	<item id="txt_senderstyles">
+	  <innerText>Use the sender's text format</innerText>
+	</item>
+	<item id="txt_alertonline">
+	  <innerText>Display an alert when someone comes online</innerText>
+	</item>
    <item id="txt_blocking">
      <innerText>The blocking list contains addresses of people you do not want to receive messages from.</innerText>
    </item>
@@ -1823,6 +1864,12 @@
    <item id="btn_cancel">
      <value>Cancel</value>
    </item>
+	<item id="lbl_general">
+      <innerText>General</innerText>
+	</item>
+	<item id="lbl_messages">
+      <innerText>Messages</innerText>
+    </item>
    <item id="lbl_blocking">
      <innerText>Blocking</innerText>
    </item>
@@ -1835,6 +1882,8 @@
    <item id="lbl_sound">
      <innerText>Sound</innerText>
    </item>
+   <code id="general">General Settings</code>
+   <code id="messages">Messages</code>
    <code id="blocking">Blocking List</code>
    <code id="connection">Connection Settings</code>
    <code id="privacy">Privacy</code>

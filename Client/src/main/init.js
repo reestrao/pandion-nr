@@ -36,10 +36,10 @@ function init ()
 	external.globals.Add( 'last_autoupdate', 0 ); // time of the last auto update check
 	external.globals.Add( 'last_password', '' ); // last used password
 	external.globals.Add( 'last_password_remember', false ); // remember my last used password
+	external.globals.Add( 'lastwidth', 350 ); // default dimension
 	external.globals.Add( 'lastheight', 560 ); // default dimension
-	external.globals.Add( 'lastposx', 400 ); // default location
-	external.globals.Add( 'lastposy', 20 ); // default location
-	external.globals.Add( 'lastwidth', 330 ); // default dimension
+	external.globals.Add( 'lastposx', ( ( screen.availWidth - external.globals( 'lastwidth' ) ) /2 ) ); // default location
+	external.globals.Add( 'lastposy', ( ( screen.availHeight - external.globals( 'lastheight' ) ) / 2 ) ); // default location
 	external.globals.Add( 'EmoticonCache', new EmoticonCache() ); // loads and caches emoticon styles
 	external.globals.Add( 'ClientRoster', new ClientRoster() ); // stores and displays the contact list
 	external.globals.Add( 'ClientServices', new ClientBrowseServer() ); // the server's iq:browse, iq:agents or disco result
@@ -64,14 +64,15 @@ function init ()
 	external.globals.Add( 'XMPPChallengesReceived', '' ); // number of SCRAM challenge received
 	external.globals.Add( 'XMPPKeepalive', null ); // Whitespace keepalive
 	external.globals.Add( 'LoginAddress', null ); // Login Address
-	external.globals.Add( 'OpenTrackersFile' , null ); //Open Trackers File
-	external.globals.Add( 'ColorRosterGroupHeader' , '#0570AD' ); //Default color onmouseover
+	external.globals.Add( 'OpenTrackersFile' , null ); // Open Trackers File
+	external.globals.Add( 'ColorRosterGroupHeader' , '#0570AD' ); // Default color onmouseover
 	external.globals.Add( 'ColorModeName' , '#312505' ); //Default color onmouseover
-	external.globals.Add( 'theme' , 'default' ); //Theme
-	external.globals.Add( 'OSVersion' , GetOSInfo() ); //OS Version
-	external.globals.Add( 'HostName' , GetHostName() ); //Host Name
-	external.globals.Add( 'CountToaster' , 0 ); //Max Count Toaster
-	external.globals.Add( 'idletime' , 300); //Idle Time
+	external.globals.Add( 'theme' , 'default' ); // Theme
+	external.globals.Add( 'OSVersion' , GetOSInfo() ); // OS Version
+	external.globals.Add( 'HostName' , GetHostName() ); // Host Name
+	external.globals.Add( 'CountToaster' , 0 ); // Max Count Toaster
+	external.globals.Add( 'idletime' , 5 ); // Idle Time
+	external.globals.Add( 'MainWindow', window ); // For One Window Mode
 	
 	/* Load branding data from XML files
 	 */
@@ -251,27 +252,37 @@ function init ()
 
 	/* Set idle status on inactivity or OS events
 	 */
-	var modeBeforeIdle;
-	external.globals("idle") = new client.ui.idle.manager({
-		sensors: [
-			client.ui.idle.sensor.mouseMovement,
-			//client.ui.idle.sensor.screenSaver,
-			client.ui.idle.sensor.workstationLock
-		],
-		events: {
-			enteringIdle: function () {
-				switch (external.globals("cfg")("lastmode")) {
-					case 0: case 1: case 4:
-						modeBeforeIdle = external.globals("cfg")("lastmode");
-						mode_new(6, external.globals("cfg")("lastmsg"));
+	// Функция перезапуска менеджера неактивности
+    external.globals('RestartIdleManager') = function() {
+		var modeBeforeIdle;
+		if (external.globals('idle'))
+			external.globals('idle').cancel();
+		
+		if (external.globals( 'idletime' ) !== '0') {
+			external.globals('idle') = new client.ui.idle.manager({
+				sensors: [
+					client.ui.idle.sensor.mouseMovement,
+					//client.ui.idle.sensor.screenSaver,
+					client.ui.idle.sensor.workstationLock
+				],
+				events: {
+					enteringIdle: function () {
+						switch (external.globals('cfg')('lastmode')) {
+							case 0: //case 1: case 4:
+								modeBeforeIdle = external.globals('cfg')('lastmode');
+								mode_new(6, external.globals('cfg')('lastmsg'));
+						}
+					},
+					leavingIdle: function () {
+						if (external.globals('cfg')('lastmode') === 6 && modeBeforeIdle !== undefined)
+							mode_new(modeBeforeIdle, external.globals('cfg')('lastmsg'));
+					}
 				}
-			},
-			leavingIdle: function () {
-				if (external.globals("cfg")("lastmode") === 6 && modeBeforeIdle !== undefined)
-					mode_new(modeBeforeIdle, external.globals("cfg")("lastmsg"));
-			}
+			});
+		
+			external.globals('idle').start();
 		}
-	});
+	};
 
 	/* Send whitespace to keep the socket from getting closed by NAT/server
 	 */

@@ -14,7 +14,8 @@ function XMPPOnDisconnected ()
 
 	clearTimeout( external.globals( 'AutoUpdateTimeout' ) );
 
-	external.globals("idle").cancel();
+	if ( external.globals( 'idletime' ) !== '0' )
+		external.globals("idle").cancel();
 	external.globals("XMPPKeepalive").cancel();
 
 	MenuBarUpdate();

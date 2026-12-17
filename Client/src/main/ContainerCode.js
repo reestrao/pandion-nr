@@ -5,7 +5,7 @@ function FlashTab ( Address, Times )
 	if ( gContainer.Trackers.Exists( Address ) )
 	{
 		var Tracker	= gContainer.Trackers.Item( Address );
-		var Name	= Tracker.HTMLButton.children.item(0).style;
+		var Name	= Tracker.HTMLButton.children.item( 0 ).style;
 		if ( Tracker.IsActive )
 		{
 			Tracker.IsFlashing	= false;
@@ -13,10 +13,10 @@ function FlashTab ( Address, Times )
 		}
 		else if ( Times != 0 )
 		{
-			if ( external.globals( 'cfg' )('flashingavatar' ) == false ) 
+			if ( external.globals( 'cfg' )( 'flashingavatar' ) == false ) 
 				Times--;
 			Tracker.IsFlashing = true;
-			Tracker.HTMLButton.children.item(1).style.fontStyle = 'italic';
+			Tracker.HTMLButton.children.item( 1 ).style.fontStyle = 'italic';
 			Name.visibility = Name.visibility == 'hidden' ? 'visible' : 'hidden';
 			setTimeout( 'FlashTab( "' + Address + '", ' + Times + ' )', 500 );
 		}
@@ -203,7 +203,7 @@ function ChooseEmoticons ()
 				Popup.hide();
 				Popup.document.body.innerHTML = '';
 				if ( ! document.getElementById( 'send-text' ).disabled )
-				  document.getElementById( 'send-text' ).focus();
+					document.getElementById( 'send-text' ).focus();
 			}
 		);
 		with ( Browse.style )
@@ -488,7 +488,7 @@ function Keyboard ( EventData )
 	if ( EventData.altKey )		Function |= 0x01;
 	if ( EventData.ctrlKey )	Function |= 0x02;
 	if ( EventData.shiftKey )	Function |= 0x04;
-
+	
 	/* Activate next or previous tab
 	 * Ctrl (+ Shift) + Tab
 	 */
@@ -608,7 +608,7 @@ function Keyboard ( EventData )
 	 */
 	else if ( k == 123 )
 	{
-		external.wnd.params[0].dial_console();
+		GetMainWindow().dial_console();
 	}
 
 	/* Give focus to input area
@@ -622,13 +622,20 @@ function Keyboard ( EventData )
 			setTimeout( DisableButton, 1 );
 		}
 	}
+	
+	else if ( window.event && window.event.keyCode == 72 && window.event.ctrlKey )
+	{
+		//dial_history();
+	}
 }
 
 /* Handle keyboard input in the text input area
  */
 function OnTypeInput ( HTMLElement )
 {
-	external.globals("idle").keepalive();
+	if (external.globals( 'idletime' ) !== '0') {
+		external.globals("idle").keepalive();
+	}
 	if ( event.keyCode == 13 && ! event.shiftKey )
 	{
 		if ( ! document.getElementById( 'btn-send' ).disabled )
@@ -702,7 +709,7 @@ function ResizePosition ()
 		var TabbarRow = document.getElementById( 'tab-bar-row' );
 		var InputBottomY = external.wnd.top + external.wnd.height - ( TabbarRow.height + 8 ) ;
 		var MaxHeight = InputBottomY - ( external.wnd.top + 200 );
-		external.globals( 'cfg' ).Item( 'textinputheight' ) = Math.max( 60, Math.min( MaxHeight, InputBottomY - external.cursorY ) );
+		external.globals( 'cfg' ).Item( 'textinputheight' ) = Math.max( 100, Math.min( MaxHeight, InputBottomY - external.cursorY ) );
 		InputRow.height = external.globals( 'cfg' ).Item( 'textinputheight' );
 	}
 	else
@@ -726,7 +733,7 @@ function ResizeCheck ()
 	var MaxHeight = InputBottomY - ( external.wnd.top + 200 );
 	if ( Height > MaxHeight )
 	{
-		external.globals( 'cfg' ).Item( 'textinputheight' ) = Math.max( 60, Math.min( MaxHeight, InputBottomY - external.cursorY ) );
+		external.globals( 'cfg' ).Item( 'textinputheight' ) = Math.max( 100, Math.min( MaxHeight, InputBottomY - external.cursorY ) );
 		document.getElementById( 'send-text' ).parentNode.parentNode.height = external.globals( 'cfg' ).Item( 'textinputheight' );
 	}
 }

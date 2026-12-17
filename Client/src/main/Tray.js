@@ -4,7 +4,19 @@
 function TrayOnClose ()
 {
 	external.wnd.minimize();
-	external.wnd.hide( true );
+	
+//	var SigninVisible = document.getElementById('signin-dialog').style.display != 'none';
+//	if (SigninVisible) // показывается окно входа
+	if ( external.windows.Exists( 'signup' ) )
+	{
+		external.wnd.hide(true);
+	}
+	else // пользователь залогинен
+	{
+		var OnlyTray = external.globals('cfg').Item('onlytray').toString() == 'true';
+		if (OnlyTray)
+			external.wnd.hide(true);
+	}
 }
 
 /* Fires when the window is minimized
@@ -44,6 +56,9 @@ function TrayCommotion ( id )
 		{
 			external.wnd.hide( false );
 			external.wnd.restore();
+			var OneWindowMode = external.globals( 'cfg' ).Item( 'onewindow' ).toString() == 'true';
+			if ( OneWindowMode )
+				external.wnd.Maximize();
 			external.wnd.focus();
 		}
 	}

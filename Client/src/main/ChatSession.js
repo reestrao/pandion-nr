@@ -78,7 +78,7 @@ function ChatSessionPool ()
 		{
 			var Buffer = new Array();
 			var Filename = ( new MD5() ).digest( ShortAddress );
-			var Limit = 10;
+			var Limit = external.globals( 'cfg' ).Item( 'historylimit' );
 			var Messages = new Array();
 			var Path = external.globals( 'usersdir' ) + 'Profiles\\' + external.globals( 'cfg' ).Item( 'username' ) + '@' + external.globals( 'cfg' ).Item( 'server' ) + '\\';
 
@@ -106,7 +106,7 @@ function ChatSessionPool ()
 				}
 				File.Close();
 				/* Trim cache to only store the last messages
-				 */
+				*/
 				if ( Rewrite )
 				{
 					external.File( Path + 'Message Cache\\' + Filename + '.buffer' ).Delete();
@@ -133,7 +133,7 @@ function ChatSessionPool ()
 				}
 				File.Close();
 				if ( ! external.Directory.Exists( Path + 'Message Cache' ) )
-					external.Directory.Create( external.globals( 'usersdir' ) + 'Message Cache' );
+					external.Directory.Create( Path + 'Message Cache' );
 				File = external.File( Path + 'Message Cache\\' + Filename + '.buffer' );
 				if ( Buffer.length )
 					File.WriteLine( Buffer.join( '\n' ) );
@@ -149,11 +149,42 @@ function ChatSessionPool ()
 
 			if ( Buffer.length )
 			{
-				/* Only show messages of the last day
-				 */
-				while ( Buffer[0].substr( 0, 8 ) != Buffer[ Buffer.length - 1 ].substr( 0, 8 ) )
-					Buffer.shift();
-
+				/* Показываем последние Limit сообщений
+				*/
+				var MessagesByDate = {};
+				var DatesWithMessages = [];
+				
+				/* Группируем сообщения по дате
+				*/
+				for ( var i = 0; i < Buffer.length; i++ )
+				{
+					var DateStr = Buffer[i].substr( 0, 8 );
+					if ( ! MessagesByDate[DateStr] )
+					{
+						MessagesByDate[DateStr] = [];
+						DatesWithMessages.push( DateStr );
+					}
+					MessagesByDate[DateStr].push( Buffer[i] );
+				}
+				
+				/* Берем последние 3 дня с сообщениями
+				*/
+/*				var DaysToKeep = 3;
+				var DatesToKeep = DatesWithMessages.slice( -DaysToKeep );
+				
+				// Перестраиваем буфер с сообщениями только за эти дни
+				var NewBuffer = [];
+				for ( var i = 0; i < DatesToKeep.length; i++ )
+				{
+					var DateStr = DatesToKeep[i];
+					if ( MessagesByDate[DateStr] )
+					{
+						NewBuffer = NewBuffer.concat( MessagesByDate[DateStr] );
+					}
+				}
+				
+				Buffer = NewBuffer;*/
+				
 				/* Convert history format to XMPPMessage objects
 				 */
 				for ( var i = 0; i < Buffer.length; ++i )
@@ -229,7 +260,8 @@ function ChatSessionPool ()
 	function DeleteTracker ( Tracker )
 	{
 		var ShortAddress = Tracker.Address.ShortAddress();
-		this.Trackers.Remove( ShortAddress );
+		if ( this.Trackers.Exists( ShortAddress ) )
+			this.Trackers.Remove( ShortAddress );
 
 		/* Store the tracker address in the undo-close tab list
 		 */
@@ -240,29 +272,101 @@ function ChatSessionPool ()
 
 	function AddContainer ( Container )
 	{
-		this.Containers.Add( Container.Name, Container );
-		this.ContainersLoading.Remove( Container.Name );
+		if ( !this.Containers.Exists( Container.Name ) )
+			this.Containers.Add( Container.Name, Container );
+		if ( this.ContainersLoading.Exists( Container.Name ) )
+			this.ContainersLoading.Remove( Container.Name );
 	}
 
 	function DeleteContainer ( Container )
 	{
-		this.Containers.Remove( Container.Name );
+		if ( this.Containers.Exists( Container.Name ) )
+			this.Containers.Remove( Container.Name );
 	}
 
 	function CreateContainer ( Address )
 	{
 		var ShortAddress = Address.ShortAddress();
-		var ContainerName = external.StringToSHA1( Math.random().toString() );
-
-		this.TrackersLoading.Add( ShortAddress, Address );
-		this.ContainersLoading.Add( ContainerName, null );
-
-		with ( external.createWindow( ContainerName + '/container', external.globals( 'cwd' ) + 'chat-container.html', [ window, ContainerName ] ) )
+		var OneWindowMode = external.globals( 'cfg' ).Item( 'onewindow' ).toString() == 'true';
+		
+		if ( !OneWindowMode )
 		{
-			setIcon( external.globals( 'cwd' ) + '..\\images\\chat-container\\bubble.ico' );
-			MinWidth = 180;
-			MinHeight = 210;
-			setAOT( external.globals( 'cfg' ).Item( 'aotchat' ).toString() == 'true' );
+			var ContainerName = external.StringToSHA1( Math.random().toString() );
+			
+			if ( !this.TrackersLoading.Exists( ShortAddress ) )
+				this.TrackersLoading.Add( ShortAddress, Address );
+			if ( !this.ContainersLoading.Exists( ContainerName ) )
+				this.ContainersLoading.Add( ContainerName, null );
+
+			with ( external.createWindow( ContainerName + '/container', external.globals( 'cwd' ) + 'chat-container.html', [ window, ContainerName ] ) )
+			{
+				setIcon( external.globals( 'cwd' ) + '..\\images\\chat-container\\bubble.ico' );
+				MinWidth = 180;
+				MinHeight = 210;
+				setAOT( external.globals( 'cfg' ).Item( 'aotchat' ).toString() == 'true' );
+			}
+		} else {
+			var ContainerName = 'onewindow-container';
+			
+			// Если трекер уже существует — просто активируем его
+/*			if (this.Trackers.Exists(ShortAddress))
+			{
+				this.Trackers.Item(ShortAddress).Activate();
+				return;
+			}*/
+			
+			// Если контейнер уже загружен — создаём трекер немедленно
+			if (this.Containers.Exists( ContainerName ) )
+			{
+				this.Containers.Item( ContainerName ).CreateTracker( Address );
+				return;
+			}
+			
+			if (this.ContainersLoading.Exists( ContainerName ) )
+				return;
+			
+			if ( !this.TrackersLoading.Exists( ShortAddress ) )
+				this.TrackersLoading.Add( ShortAddress, Address );
+			if ( !this.ContainersLoading.Exists( ContainerName ) )
+				this.ContainersLoading.Add( ContainerName, null );
+			
+			CreateOneWindowIframe();
 		}
 	}
+}
+
+function CreateOneWindowIframe()
+{
+	var iframe = document.getElementById( 'onewindow-frame' );
+	if ( iframe )
+		return iframe;
+	
+	iframe = document.createElement( 'iframe' );
+	iframe.id = 'onewindow-frame';
+	iframe.width = '100%';
+	iframe.height = '100%';
+	iframe.style.border = '0';
+	
+	var chatContent = document.getElementById( 'chat-content' );
+	if ( chatContent )
+		chatContent.appendChild( iframe );
+	
+	iframe.src = external.globals( 'cwd' ) + 'chat-container.html';
+	
+	iframe.setAttribute( 'data-container', 'onewindow-container' );
+	iframe.setAttribute( 'data-embedded', '1' );
+	
+	return iframe;
+}
+
+function DestroyOneWindowIframe()
+{
+	var iframe = document.getElementById( 'onewindow-frame' );
+	if ( !iframe )
+		return;
+	
+	iframe.src = 'about:blank';
+	
+	if ( iframe.parentNode )
+		iframe.parentNode.removeChild( iframe );
 }

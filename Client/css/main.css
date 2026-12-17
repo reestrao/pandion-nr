@@ -20,6 +20,9 @@ TD {
 
 /* Content Edge
  */
+#roster-content {
+	width: 350px;
+}
 #rosterfield {
 	height: 100%;
 	overflow: auto;

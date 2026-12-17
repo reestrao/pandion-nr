@@ -4,33 +4,78 @@
 	License: GNU General Public License version 3 or later
 */
 var gContainer = null;
+var OneWindowMode = external.globals( 'cfg' ).Item( 'onewindow' ).toString() == 'true';
+
+function GetMainWindow()
+{
+    try
+    {
+        if ( external.wnd && external.wnd.params && external.wnd.params[0] )
+            return external.wnd.params[0];
+    }
+    catch (e) {}
+
+    try
+    {
+        return external.globals( 'MainWindow' );
+    }
+    catch (e) {}
+
+    return null;
+}
+
+function GetContainerName()
+{
+	try
+	{
+		// обычное окно
+		if ( external.wnd && external.wnd.params && external.wnd.params.length > 1 && external.wnd.params[1] )
+			return external.wnd.params[1];
+
+		// iframe
+		if ( window.frameElement )
+			return window.frameElement.getAttribute( 'data-container' ) || 'onewindow-container';
+	}
+	catch (e) {}
+
+	return 'onewindow-container';
+}
 
 function Begin ()
 {
-
 	external.globals( 'Translator' ).TranslateWindow( 'chat-container', document );
-	external.wnd.setCloseHandler( 'Close' );
+	
+	if ( !OneWindowMode )
+	{
+		external.wnd.setCloseHandler( 'Close' );
+	}
 
 	/* Event handlers for text selecting, input area resizing, and text input focus
-	 */
+	*/
 	document.attachEvent( 'onselectionchange', DisableButton );
 	document.attachEvent( 'onselectstart', SelectionFilter );
 	document.attachEvent( 'ondragstart', SelectionFilter );
 	window.attachEvent( 'onresize', ResizeCheck );
-	external.wnd.setActivationHandler( 'OnWindowActivate' );
+//	if ( !OneWindowMode )
+//	{
+		external.wnd.setActivationHandler( 'OnWindowActivate' );
+//	}
 
 	/* Initialize the container
 	 */
 	var SessionPool = external.globals( 'ChatSessionPool' );
 	gContainer = new SessionContainer( SessionPool );
-	gContainer.Name = external.wnd.params[1];
+	gContainer.Name = GetContainerName();
 	gContainer.InputUpdate();
 	SessionPool.AddContainer( gContainer );
 
 	/* Set up the menu bar
 	 */
-	external.wnd.setMenuHandler( 'MenuBarSelect' );
-	MenuBarUpdate();
+	if ( !OneWindowMode )
+	{
+		external.wnd.setMenuHandler( 'MenuBarSelect' );
+		MenuBarUpdate();
+	}
 	
 	/* Spell Check
 	*/
@@ -38,46 +83,63 @@ function Begin ()
 
 	/* Restore the size and position of the window
 	 */
-	var cfg = external.globals( 'cfg' );
-	var TabbedWindows = cfg( 'tabbedchat' ).toString() == 'true';
-	cfg( 'user_dialog_width' ) = Math.max( 180, parseInt( cfg( 'user_dialog_width' ), 10 ) );
-	cfg( 'user_dialog_height' ) = Math.max( 210, parseInt( cfg( 'user_dialog_height' ), 10 ) );
-	cfg( 'user_dialog_left' ) = parseInt( cfg( 'user_dialog_left' ), 10 ) + ( TabbedWindows ? 0 : 20 );
-	cfg( 'user_dialog_top' ) = parseInt( cfg( 'user_dialog_top' ), 10 ) + ( TabbedWindows ? 0 : 20 );
+	if ( !OneWindowMode )
+	{
+		var cfg = external.globals( 'cfg' );
+		var TabbedWindows = cfg( 'tabbedchat' ).toString() == 'true';
+		cfg( 'user_dialog_width' ) = Math.max( 180, parseInt( cfg( 'user_dialog_width' ), 10 ) );
+		cfg( 'user_dialog_height' ) = Math.max( 210, parseInt( cfg( 'user_dialog_height' ), 10 ) );
+		cfg( 'user_dialog_left' ) = parseInt( cfg( 'user_dialog_left' ), 10 ) + ( TabbedWindows ? 0 : 20 );
+		cfg( 'user_dialog_top' ) = parseInt( cfg( 'user_dialog_top' ), 10 ) + ( TabbedWindows ? 0 : 20 );
 
-	external.wnd.setPos( cfg( 'user_dialog_left' ), cfg( 'user_dialog_top' ) );
-	external.wnd.setSize( cfg( 'user_dialog_width' ), cfg( 'user_dialog_height' ) );
+		external.wnd.setPos( cfg( 'user_dialog_left' ), cfg( 'user_dialog_top' ) );
+		external.wnd.setSize( cfg( 'user_dialog_width' ), cfg( 'user_dialog_height' ) );
 
-	if ( ! external.IsRectOnMonitor(
-		cfg( 'user_dialog_top' ),
-		cfg( 'user_dialog_left' ) + cfg( 'user_dialog_width' ),
-		cfg( 'user_dialog_top' ) + cfg( 'user_dialog_height' ),
-		cfg( 'user_dialog_left' )
-	) )
-		external.wnd.setPos( 200, 150 );
+		if ( ! external.IsRectOnMonitor(
+			cfg( 'user_dialog_top' ),
+			cfg( 'user_dialog_left' ) + cfg( 'user_dialog_width' ),
+			cfg( 'user_dialog_top' ) + cfg( 'user_dialog_height' ),
+			cfg( 'user_dialog_left' )
+		) )
+			external.wnd.setPos( 200, 150 );
 
-	if ( cfg( 'user_dialog_maximized' ).toString() == 'true' )
-		external.wnd.Maximize();
+		if ( cfg( 'user_dialog_maximized' ).toString() == 'true' )
+			external.wnd.Maximize();
+	}
 
 	/* Restore the size of the input area
 	 */
-	document.getElementById( 'send-text' ).parentNode.parentNode.height = isNaN( parseInt( external.globals( 'cfg' ).Item( 'textinputheight' ), 10 ) ) ? 60 : Math.max( 60, parseInt( external.globals( 'cfg' ).Item( 'textinputheight' ), 10 ) );
+	document.getElementById( 'send-text' ).parentNode.parentNode.height = isNaN( parseInt( external.globals( 'cfg' ).Item( 'textinputheight' ), 10 ) ) ? 100 : Math.max( 100, parseInt( external.globals( 'cfg' ).Item( 'textinputheight' ), 10 ) );
 
 	/* Load pending trackers
 	 */
-	var TrackerNames = ( new VBArray( SessionPool.TrackersLoading.Keys() ) ).toArray().sort();
+//	var TrackerNames = ( new VBArray( SessionPool.TrackersLoading.Keys() ) ).toArray().sort();
+	var TrackerNames = ( new VBArray( SessionPool.TrackersLoading.Keys() ) ).toArray();
 	if ( external.globals( 'cfg' ).Item( 'tabbedchat' ).toString() == 'true' )
-		for ( var i = SessionPool.TrackersLoading.Count - SessionPool.ContainersLoading.Count - 1; i >= 0; i-- )
+	{
+//		for ( var i = SessionPool.TrackersLoading.Count - SessionPool.ContainersLoading.Count - 1; i >= 0; i-- )
+		for ( var i = 0; i < SessionPool.TrackersLoading.Count - SessionPool.ContainersLoading.Count; i++ )
 		{
 			var Address = SessionPool.TrackersLoading.Item( TrackerNames[i] );
 			gContainer.CreateTracker( Address );
 		}
+	}
 	else
 	{
 		var Address = SessionPool.TrackersLoading.Item( TrackerNames[ SessionPool.ContainersLoading.Count ] );
 		gContainer.CreateTracker( Address );
 	}
 	HelpTitle( );
+	
+	if ( OneWindowMode )
+	{
+		var edgeRight = document.getElementById('content-edge-right');
+		if (edgeRight)
+		{
+			edgeRight.style.background = 'none';
+			edgeRight.style.paddingRight = '0px';
+		}
+	}
 }
 
 function End ()
@@ -88,15 +150,18 @@ function End ()
 
 	/* Remember window size and position
 	 */
-	var cfg = external.globals( 'cfg' );
-	cfg( 'user_dialog_maximized' ) = !!external.wnd.isMaximized;
-	cfg( 'user_dialog_left' ) = Math.max( 0, external.wnd.left );
-	cfg( 'user_dialog_top' ) = Math.max( 0, external.wnd.top );
-	if ( external.wnd.width > 100 && ! external.wnd.isMaximized )
-		cfg( 'user_dialog_width' ) = external.wnd.width;
-	if ( external.wnd.height > 100 && ! external.wnd.isMaximized )
-		cfg( 'user_dialog_height' ) = external.wnd.height;
-	external.wnd.params[0].SettingsSave();
+	if ( !OneWindowMode )
+	{
+		var cfg = external.globals( 'cfg' );
+		cfg( 'user_dialog_maximized' ) = !!external.wnd.isMaximized;
+		cfg( 'user_dialog_left' ) = Math.max( 0, external.wnd.left );
+		cfg( 'user_dialog_top' ) = Math.max( 0, external.wnd.top );
+		if ( external.wnd.width > 100 && ! external.wnd.isMaximized )
+			cfg( 'user_dialog_width' ) = external.wnd.width;
+		if ( external.wnd.height > 100 && ! external.wnd.isMaximized )
+			cfg( 'user_dialog_height' ) = external.wnd.height;
+	}
+	GetMainWindow().SettingsSave();
 }
 
 /* Check for recently received messages or multiple tabs
@@ -176,20 +241,38 @@ function SessionContainer ( SessionPool )
 	 */
 	function TrackerCreated ( Tracker )
 	{
-		if ( ! ( external.wnd.isActive() && this.Trackers.Count ) )
+		if ( ! this.SessionPool.Events.Exists( Tracker.Address.ShortAddress() ) ) // пользователь открыл чат
 		{
-			if ( this.SessionPool.Events.Exists( Tracker.Address.ShortAddress() ) && ! external.globals( 'ClientRoster' ).IsFlashing )
-				Tracker.Activate( false );
-			else
-				Tracker.Activate( true );
+			Tracker.Activate( true );
 		}
+		else
+		{
+			var chatsCount = this.Trackers.Count;
+			var windowActive = external.wnd.isActive();
+//			var windowMinimized = external.wnd.isMinimized;
+			
+			if ( chatsCount === 0 ) // первый чат → всегда активируем
+			{
+				Tracker.Activate( true );
+			}
+			else // чаты уже есть
+			{
+				Tracker.Activate( false );
+/*				if ( windowActive )
+					Tracker.Activate( false );
+				else if ( ! windowActive )
+					Tracker.Activate( true );*/
+			}
+		}
+		
 		this.Trackers.Add( Tracker.Address.ShortAddress(), Tracker );
 		this.SessionPool.AddTracker( Tracker );
+		
 		document.frames( 'iframe-' + Tracker.Address.ShortAddress() ).document.body.title = external.globals( 'Translator' ).Translate( 'chat-container', 'tt-messages' );
-
-		SaveOpenTrackers( );
+		
+		SaveOpenTrackers();
 	}
-
+	
 	/* Get out of the session pool and remove all trackers from this container
 	 */
 	function Clear ()
@@ -206,7 +289,10 @@ function SessionContainer ( SessionPool )
 	function LanguageUpdate ()
 	{
 		external.globals( 'Translator' ).TranslateWindow( 'chat-container', document );
-		MenuBarUpdate();
+		if ( !OneWindowMode )
+		{			
+			MenuBarUpdate();
+		}
 		if ( this.Trackers.Exists( this.ActiveTrackerAddress ) )
 		{
 			this.Trackers.Item( this.ActiveTrackerAddress ).DrawContainerInfo();
@@ -225,7 +311,7 @@ function SessionContainer ( SessionPool )
 	*/
 	function SpellCheck( )
 	{
-		if('spellcheck' in document.createElement('textarea')) //Verify is supported
+		if ( 'spellcheck' in document.createElement( 'textarea' ) ) //Verify is supported
 		{
 			var cfg = external.globals( 'cfg' );
 			var spell = cfg( 'spellcheck' ).toString() == 'true';
@@ -337,7 +423,7 @@ function SessionTracker ( Address )
 			}
 			catch ( e )
 			{
-				external.wnd.params[0].warn( 'ERRO: onError failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
+				GetMainWindow().warn( 'ERRO: onError failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
 			}
 
 			/* Notify the user of this message
@@ -357,7 +443,7 @@ function SessionTracker ( Address )
 			}
 			catch ( e )
 			{
-				external.wnd.params[0].warn( 'ERRO: onHistory failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
+				GetMainWindow().warn( 'ERRO: onHistory failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
 				for ( var i = 0; i < Event.Payload.length; ++i )
 				{
 					try
@@ -366,7 +452,7 @@ function SessionTracker ( Address )
 					}
 					catch ( e )
 					{
-						external.wnd.params[0].warn( 'ERRO: onMessage failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
+						GetMainWindow().warn( 'ERRO: onMessage failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
 					}
 				}
 			}
@@ -417,7 +503,7 @@ function SessionTracker ( Address )
 				}
 				catch ( e )
 				{
-					external.wnd.params[0].warn( 'ERRO: onMessage failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
+					GetMainWindow().warn( 'ERRO: onMessage failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
 				}
 
 				/* Notify the user of this message
@@ -433,7 +519,7 @@ function SessionTracker ( Address )
 					if ( Event.Payload.Id.length )
 						dom.selectSingleNode( '/message/x/id' ).text = Event.Payload.Id;
 					dom.documentElement.setAttribute( 'to', Event.Payload.From );
-					external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+					GetMainWindow().warn( 'SENT: ' + dom.xml );
 					external.XMPP.SendXML( dom );
 				}
 			}
@@ -477,7 +563,7 @@ function SessionTracker ( Address )
 				}
 				catch ( e )
 				{
-					external.wnd.params[0].warn( 'ERRO: onMessage failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
+					GetMainWindow().warn( 'ERRO: onMessage failed for tracker ' + this.Address.ShortAddress() + ' - ' + e.description );
 				}
 
 				/* Notify the user of this message
@@ -493,7 +579,7 @@ function SessionTracker ( Address )
 					if ( Event.Payload.Id.length )
 						dom.selectSingleNode( '/message/x/id' ).text = Event.Payload.Id;
 					dom.documentElement.setAttribute( 'to', Event.Payload.From );
-					external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+					GetMainWindow().warn( 'SENT: ' + dom.xml );
 					external.XMPP.SendXML( dom );
 				}
 			}
@@ -511,20 +597,172 @@ function SessionTracker ( Address )
 		/* Play sound
 		 */
 		if ( ( ! external.wnd.isActive() || ! this.IsActive ) && external.globals( 'cfg' ).Item( 'soundmessage' ).toString() == 'true' && ( external.globals( 'cfg' ).Item( 'lastmode' ) < 2 || external.globals( 'cfg' ).Item( 'lastmode' ) == 5 ) )
-			external.wnd.params[0].sound_play( external.globals( 'cfg' ).Item( 'soundmessagefile' ), false );
+			GetMainWindow().sound_play( external.globals( 'cfg' ).Item( 'soundmessagefile' ), false );
 		/* Flash window
 		 */
 		if ( ! external.wnd.isActive() )
 		{
 			if ( ! this.IsActive )
 				this.Activate( true );
-			external.wnd.flash( 6 );
+			external.wnd.flash( 0 );
 		}
 		/* Blink tab icon
 		 */
 		if ( ! this.IsActive && ! this.IsFlashing )
 			FlashTab( this.Address.ShortAddress(), Times * 2 );
+		
+		/* Blink tray icon
+		 */
+		TrayAlertManager.add( this );
 	}
+	
+	/* Tray Alert Manager
+	 */
+	var TrayAlertManager = ( function ()
+	{
+		var unread = {};
+		var masterTimer = null;
+		var toggle = false;
+		var cwd  = external.globals( 'cwd' );
+		
+		function getKey( chat )
+		{
+			return chat.Address.ShortAddress().toLowerCase();
+		}
+		
+		function getStatusIcon ()
+		{
+			var mode = external.globals( 'cfg' ).Item( 'lastmode' );
+			var statusIcons = {
+				0: 'available.ico',
+				1: 'available.ico',
+				2: 'away.ico',
+				3: 'away.ico',
+				4: 'buzy.ico',
+				5: 'invisible.ico'
+			};
+		
+			return cwd + '..\\images\\tray\\' + statusIcons[mode];
+		}
+		
+		function getBlankIcon ()
+		{
+			return cwd + '..\\images\\tray\\blank.ico';
+		}
+		
+		function getMessageIcon ()
+		{
+			return cwd + '..\\images\\tray\\message.ico';
+		}
+		
+/*		function updateTooltip ()
+		{
+			var list = [];
+			
+			for ( var key in unread )
+			list.push( key );
+			
+			if ( list.length > 0 )
+			{
+				var mode_text = [
+					external.globals( 'Translator' ).Translate( 'main', 'cl_available' ),
+					external.globals( 'Translator' ).Translate( 'main', 'cl_ffc' ),
+					external.globals( 'Translator' ).Translate( 'main', 'cl_away' ),
+					external.globals( 'Translator' ).Translate( 'main', 'cl_xaway' ),
+					external.globals( 'Translator' ).Translate( 'main', 'cl_busy' ),
+					external.globals( 'Translator' ).Translate( 'main', 'cl_invisible' ),
+					external.globals( 'Translator' ).Translate( 'main', 'cl_idle' )
+				];
+				
+				var traytext = external.globals('softwarename') + ' - ' + mode_text[mode] + '\n';
+				traytext += external.globals( 'Translator' ).Translate( 'main', 'tray_message' ) + '\n';
+				
+				for ( var i = 0; i < list.length; i++ )
+					traytext += list[i] + '\n';
+				
+				external.notifyIcon.setText( traytext );
+			}
+			else
+			{
+				external.notifyIcon.setText( external.globals('softwarename') );
+			}
+		}*/
+		
+		function tick ()
+		{
+			var hasUnread = false;
+			
+			for ( var key in unread )
+			{
+				var entry = unread[key];
+				var stop  = false;
+				
+				if ( entry.wasActive )
+				{
+					if ( external.wnd.isActive() )
+						stop = true;
+				}
+				else
+				{
+					if ( entry.chat.IsActive )
+						stop = true;
+				}
+				
+				if ( stop )
+					delete unread[key];
+				else
+					hasUnread = true;
+			}
+			
+			if ( !hasUnread )
+			{
+				clearInterval( masterTimer );
+				masterTimer = null;
+				toggle = false;
+				
+				external.notifyIcon.setIcon( getStatusIcon(), 0 );
+				external.notifyIcon.update();
+//				updateTooltip();
+				return;
+			}
+			
+			external.notifyIcon.setIcon( toggle ? getBlankIcon() : getMessageIcon(), 0 );
+			external.notifyIcon.update();
+			
+			toggle = !toggle;
+//			updateTooltip();
+		}
+		
+		return {
+			add: function ( chat )
+			{
+				if ( !external.notifyIcon )
+					return;
+				
+				var key = getKey( chat );
+				
+				if ( unread[key] )
+					return;
+				
+				unread[key] = { chat: chat, wasActive: chat.IsActive };
+				
+				if ( !masterTimer )
+					masterTimer = setInterval( tick, 500 );
+				
+//				updateTooltip();
+			},
+			
+			clear: function ( chat )
+			{
+				var key = getKey( chat );
+				
+				if ( unread[key] )
+					delete unread[key];
+				
+//				updateTooltip();
+			}
+		};
+	})();
 	
 	/* Get attention
 	 */
@@ -533,16 +771,20 @@ function SessionTracker ( Address )
 		/* Play sound
 		 */
 		if ( external.globals( 'cfg' ).Item( 'soundattention' ).toString() == 'true' )
-			external.wnd.params[0].sound_play( external.globals( 'cfg' ).Item( 'soundattentionfile' ), false );
+			GetMainWindow().sound_play( external.globals( 'cfg' ).Item( 'soundattentionfile' ), false );
 
 		/* Flash window
 		 */
 		this.Activate( true );
-		external.wnd.flash( 6 );
+		external.wnd.flash( 0 );
 		
 		/* Blink tab icon
 		 */
 		FlashTab( this.Address.ShortAddress(), Times * 2 );
+		
+		/* Blink tray icon
+		 */
+		TrayAlertManager.add( this );
 	}
 
 	/* Show or hide the typing indicator
@@ -729,7 +971,7 @@ function SessionTracker ( Address )
 			dom.loadXML( '<iq type="get"><query xmlns="jabber:iq:last"/></iq>' );
 			dom.documentElement.setAttribute( 'id', this.HookIQ.Id );
 			dom.documentElement.setAttribute( 'to', this.Address.ShortAddress() );
-			external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+			GetMainWindow().warn( 'SENT: ' + dom.xml );
 			external.XMPP.SendXML( dom );
 		}
 		if ( this.Avatar.length == 40 )
@@ -744,16 +986,16 @@ function SessionTracker ( Address )
 		}
 
 		this.HTMLButton.children.item(1).innerText = this.Name;
-
-		if ( external.FileExists( this.AvatarPath + 'small\\' + this.Avatar ) )
-			this.HTMLButton.children.item(0).src = this.AvatarPath + 'small\\' + this.Avatar;
-		else
-			this.HTMLButton.children.item(0).src = this.AvatarPath + this.Avatar;
+		
+		this.UpdateTrackerIcon();
 
 		if ( this.IsActive )
 		{
 			document.getElementById( 'user-typing' ).innerText = external.globals( 'Translator' ).Translate( 'chat-container', 'msg_typing', [ this.Name ] );
-			MenuBarUpdate( 'actions' );
+			if ( !OneWindowMode )
+			{
+				MenuBarUpdate( 'actions' );
+			}
 			if ( this.Avatar.length == 40 )
 			{
 				document.getElementById( 'mode-avatar' ).src = this.AvatarPath + this.Avatar;
@@ -778,11 +1020,11 @@ function SessionTracker ( Address )
 					break;
 				case 'offline': 
 					ModeMessage = external.globals( 'Translator' ).Translate( 'main', 'cl_status_offline' ); 
-				   ElementStatus.className = "mode-status-offline";
+					ElementStatus.className = "mode-status-offline";
 					break;
 				case 'chat': 
 					ModeMessage = external.globals( 'Translator' ).Translate( 'main', 'cl_ffc' ); 
-					ElementStatus.className = "mode-status-buzy";
+					ElementStatus.className = "mode-status-available";
 					break;
 				case 'dnd': 
 					ModeMessage = external.globals( 'Translator' ).Translate( 'main', 'cl_busy' ); 
@@ -810,7 +1052,10 @@ function SessionTracker ( Address )
 			document.getElementById( 'mode-name' ).innerText = this.Name;
 			document.getElementById( 'mode-address' ).innerText = '<' + this.Address.CleanAddress() + '>';
 			document.getElementById( 'mode-address' ).style.display = this.Name == this.Address.CleanAddress() ? 'none' : 'inline';
-			external.wnd.SetTitle( external.globals( 'Translator' ).Translate( 'chat-container', 'windowtitle', [ this.Name ] ) );
+			if ( !OneWindowMode)
+			{
+				external.wnd.SetTitle( external.globals( 'Translator' ).Translate( 'chat-container', 'windowtitle', [ this.Name ] ) );
+			}
 			
 			/* Get Attention button
 			*/
@@ -826,6 +1071,43 @@ function SessionTracker ( Address )
 				document.getElementById( 'btn-get-attention' ).title = external.globals( 'Translator' ).Translate( 'chat-container', 'attention-disabled' );
 			}
 		}		
+	}
+	
+	this.UpdateTrackerIcon = function ()
+	{
+		var TabIconMode = external.globals( 'cfg' ).Item( 'tabiconmode' ).toString();
+		if ( TabIconMode == 'avatar')
+		{
+			if ( external.FileExists( this.AvatarPath + 'small\\' + this.Avatar ) )
+				this.HTMLButton.children.item(0).src = this.AvatarPath + 'small\\' + this.Avatar;
+			else
+				this.HTMLButton.children.item(0).src = this.AvatarPath + this.Avatar;
+		} else {
+			var StatusIcon = 'available.png';
+			
+			switch ( this.Show )
+			{
+				case 'dnd':
+					StatusIcon = 'buzy.png';
+					break;
+				case 'away':
+				case 'xa':
+					StatusIcon = 'away.png';
+					break;
+				case 'offline':
+					StatusIcon = 'offline.png';
+					break;
+				case 'unknown':
+				case 'awaiting':
+					StatusIcon = 'unknown.png';
+					break;
+				default:
+					StatusIcon = 'available.png';
+					break;
+			}
+			
+			this.HTMLButton.children.item(0).src = external.globals('cwd') + '..\\images\\status_tabs\\' + StatusIcon;
+		}
 	}
 
 	/** Get disco info and features
@@ -848,7 +1130,7 @@ function SessionTracker ( Address )
 				dom.loadXML( '<iq type="get"><query xmlns="http://jabber.org/protocol/disco#info"/></iq>' );
 				dom.documentElement.setAttribute( 'id', this.HookIQDisco.Id );
 				dom.documentElement.setAttribute( 'to', this.Address.ShortAddress() + '/' + this.Address.Resource );
-				external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+				GetMainWindow().warn( 'SENT: ' + dom.xml );
 				external.XMPP.SendXML( dom );
 			}
 		}
@@ -969,7 +1251,12 @@ function SessionTracker ( Address )
 			if ( TrackerNames.length )
 				this.Container.Trackers.Item( TrackerNames[ TrackerNames.length - 1 ] ).Activate( true );
 			else
-				setTimeout( 'external.wnd.close()', 0 );
+			{
+				if ( !OneWindowMode )
+					setTimeout( 'external.wnd.close()', 0 );
+				else
+					setTimeout( 'GetMainWindow().DestroyOneWindowIframe()', 0 );
+			}
 			SaveOpenTrackers( );
 		}
 	}
@@ -986,7 +1273,7 @@ function SessionTracker ( Address )
 			var dom = new ActiveXObject( 'Msxml2.DOMDocument' );
 			dom.loadXML( '<message type="chat"><gone xmlns="http://jabber.org/protocol/chatstates"/></message>' );
 			dom.documentElement.setAttribute( 'to', this.Address.LongAddress() );
-			external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+			GetMainWindow().warn( 'SENT: ' + dom.xml );
 			external.XMPP.SendXML( dom );
 		}
 
@@ -1019,7 +1306,7 @@ function SessionTracker ( Address )
 				var dom = new ActiveXObject( 'Msxml2.DOMDocument' );
 				dom.loadXML( '<message type="chat"><active xmlns="http://jabber.org/protocol/chatstates"/></message>' );
 				dom.documentElement.setAttribute( 'to', this.Address.LongAddress() );
-				external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+				GetMainWindow().warn( 'SENT: ' + dom.xml );
 				external.XMPP.SendXML( dom );
 			}
 
@@ -1029,7 +1316,7 @@ function SessionTracker ( Address )
 				dom.loadXML( '<message><x xmlns="jabber:x:event"><id/></x></message>' );
 				dom.selectSingleNode( '/message/x/id' ).text = this.MessageId;
 				dom.documentElement.setAttribute( 'to', this.Address.LongAddress() );
-				external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+				GetMainWindow().warn( 'SENT: ' + dom.xml );
 				external.XMPP.SendXML( dom );
 			}
 
@@ -1089,7 +1376,9 @@ function SessionTracker ( Address )
 	 */
 	function Activate ( StealFocus )
 	{
-		if ( StealFocus )
+		if ( external.wnd.IsHidden == 1 )
+			external.wnd.hide( false );
+/*		if ( StealFocus )
 		{
 			if ( external.wnd.IsHidden == 1 )
 				external.wnd.hide( false );
@@ -1105,27 +1394,32 @@ function SessionTracker ( Address )
 		}
 		else
 		{
-			if ( ! ( external.wnd.isActive() || external.windows( 'MainWindow' ).isActive() ) && ! this.Container.ActiveTrackerAddress )
-				external.wnd.Minimize();
+			if ( !OneWindowMode )
+			{
+				if ( ! ( external.wnd.isActive() || external.windows( 'MainWindow' ).isActive() ) && ! this.Container.ActiveTrackerAddress )
+					external.wnd.Minimize();
+			}
 			if ( external.wnd.IsHidden == 1 )
 				external.wnd.hide( false );
 			if ( external.wnd.isActive() == 0 )
 				external.wnd.flash( 6 );
-		}
+		}*/
 
-		if ( ! this.IsActive )
+		if ( StealFocus )
 		{
+//		if ( ! this.IsActive )
+//		{
 			/* Hide the Add Tab display
-			 */
+			*/
 			TabAddDeactivate();
 
-			 /* Deactivate old tab
-			  */
+			/* Deactivate old tab
+			*/
 			if ( this.Container.Trackers.Exists( this.Container.ActiveTrackerAddress ) )
 				this.Container.Trackers.Item( this.Container.ActiveTrackerAddress ).Deactivate();
 
 			/* Activate new tab
-			 */
+			*/
 			this.Container.ActiveTrackerAddress = this.Address.ShortAddress();
 			this.IsActive = true;
 			this.DrawButton();
@@ -1155,6 +1449,7 @@ function SessionTracker ( Address )
 			catch ( e )
 			{
 			}
+//		}
 		}
 		CloseToasterAttention();
 	}
@@ -1224,13 +1519,13 @@ function SendMessage ()
 	{
 	}
 
-	external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+	GetMainWindow().warn( 'SENT: ' + dom.xml );
 	external.XMPP.SendXML( dom );
 
 	var Message = new XMPPMessage();
 	Message.FromDOM( dom );
 	document.frames( 'iframe-' + Tracker.Address.ShortAddress() ).onMessage( Message );
-	external.wnd.params[0].history_add( Tracker.Address.ShortAddress(), Message.Stamp, Message.Body, false );
+	GetMainWindow().history_add( Tracker.Address.ShortAddress(), Message.Stamp, Message.Body, false );
 
 	document.getElementById( 'send-text' ).detachEvent( 'onpropertychange', Typing );
 	document.getElementById( 'send-text' ).value = '';
@@ -1267,7 +1562,7 @@ function Typing ()
 			var dom = new ActiveXObject( 'Msxml2.DOMDocument' );
 			dom.loadXML( '<message type="chat"><composing xmlns="http://jabber.org/protocol/chatstates"/></message>' );
 			dom.documentElement.setAttribute( 'to', Tracker.Address.LongAddress() );
-			external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+			GetMainWindow().warn( 'SENT: ' + dom.xml );
 			external.XMPP.SendXML( dom );
 		}
 
@@ -1277,7 +1572,7 @@ function Typing ()
 			dom.loadXML( '<message><x xmlns="jabber:x:event"><composing/><id/></x></message>' );
 			dom.selectSingleNode( '/message/x/id' ).text = Tracker.MessageId;
 			dom.documentElement.setAttribute( 'to', Tracker.Address.LongAddress() );
-			external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+			GetMainWindow().warn( 'SENT: ' + dom.xml );
 			external.XMPP.SendXML( dom );
 		}
 
@@ -1306,7 +1601,7 @@ function StopTyping ()
 		var dom = new ActiveXObject( 'Msxml2.DOMDocument' );
 		dom.loadXML( '<message type="chat"><paused xmlns="http://jabber.org/protocol/chatstates"/></message>' );
 		dom.documentElement.setAttribute( 'to', Tracker.Address.LongAddress() );
-		external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+		GetMainWindow().warn( 'SENT: ' + dom.xml );
 		external.XMPP.SendXML( dom );
 	}
 
@@ -1316,7 +1611,7 @@ function StopTyping ()
 		dom.loadXML( '<message><x xmlns="jabber:x:event"><id/></x></message>' );
 		dom.selectSingleNode( '/message/x/id' ).text = Tracker.MessageId;
 		dom.documentElement.setAttribute( 'to', Tracker.Address.LongAddress() );
-		external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+		GetMainWindow().warn( 'SENT: ' + dom.xml );
 		external.XMPP.SendXML( dom );
 	}
 
@@ -1435,7 +1730,7 @@ function MenuBarSelect ( id )
 				external.wnd.messageBox( true, external.globals( 'Translator' ).Translate( 'main', 'msg_received_files' ), external.globals( 'softwarename' ), 0 | 48 );
 			break;
 		case 11: // message history
-			external.wnd.params[0].dial_history( gContainer.ActiveTrackerAddress );
+			GetMainWindow().dial_history( gContainer.ActiveTrackerAddress );
 			break;
 		case 12: //	close
 			gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).Close();
@@ -1445,7 +1740,7 @@ function MenuBarSelect ( id )
 			var dom = new ActiveXObject( 'Msxml2.DOMDocument' );
 			dom.loadXML( '<presence type="subscribe"/>' );
 			dom.documentElement.setAttribute( 'to', gContainer.ActiveTrackerAddress );
-			external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+			GetMainWindow().warn( 'SENT: ' + dom.xml );
 			external.XMPP.SendXML( dom );
 			external.wnd.messageBox( false, external.globals( 'Translator' ).Translate( 'main', 'msg_cl_adding', [ gContainer.ActiveTrackerAddress ] ), external.globals( 'softwarename' ), 0 | 64 );
 			break;
@@ -1453,13 +1748,13 @@ function MenuBarSelect ( id )
 			external.globals( 'ClientRoster' ).Items.Item( gContainer.ActiveTrackerAddress ).ChangeName();
 			break;
 		case 202: // block
-			external.wnd.params[0].dial_block( gContainer.ActiveTrackerAddress );
+			GetMainWindow().dial_block( gContainer.ActiveTrackerAddress );
 			break;
 		case 22: // view profile
-			external.wnd.params[0].dial_userinfo( gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).Address );
+			GetMainWindow().dial_userinfo( gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).Address );
 			break;
 		case 23: // send file
-			external.wnd.params[0].dial_file( gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).Address );
+			GetMainWindow().dial_file( gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).Address );
 			break;
 		case 30: // font
 			dial_font();
@@ -1501,13 +1796,13 @@ function MenuBarSelect ( id )
 				external.globals( 'ConferenceSessionPool' ).Containers.Item( ContainerNames[i] ).MenuBarUpdate( 'tools' );
 			break;
 		case 35: // settings
-			external.wnd.params[0].dial_preferences( '' );
+			GetMainWindow().dial_preferences( '' );
 			break;
 		case 36: // emoticon style
-			external.wnd.params[0].dial_emoticon_list();
+			GetMainWindow().dial_emoticon_list();
 			break;
 		case 37: // background
-			external.wnd.params[0].dial_background_list();
+			GetMainWindow().dial_background_list();
 			break;
 		case 38: // spell check
 			cfg( 'spellcheck' ) = ! ( cfg( 'spellcheck' ).toString() == 'true' );
@@ -1533,20 +1828,20 @@ function MenuBarSelect ( id )
 			}
 			break;
 		case 40: // online manual
-			external.wnd.params[0].dial_webbrowser( external.globals( 'ClientPluginContainer' ).ParseURL( external.globals( 'helpmanual' ) ) );
+			GetMainWindow().dial_webbrowser( external.globals( 'ClientPluginContainer' ).ParseURL( external.globals( 'helpmanual' ) ) );
 			break;
 		case 41: // support forum
-			external.wnd.params[0].dial_webbrowser( external.globals( 'ClientPluginContainer' ).ParseURL( external.globals( 'helpforum' ) ) );
+			GetMainWindow().dial_webbrowser( external.globals( 'ClientPluginContainer' ).ParseURL( external.globals( 'helpforum' ) ) );
 			break;
 		case 42: // contact us
-			external.wnd.params[0].dial_webbrowser( external.globals( 'ClientPluginContainer' ).ParseURL( external.globals( 'helpcontact' ) ) );
+			GetMainWindow().dial_webbrowser( external.globals( 'ClientPluginContainer' ).ParseURL( external.globals( 'helpcontact' ) ) );
 			break;
 		case 43: // about
-			external.wnd.params[0].dial_about();
+			GetMainWindow().dial_about();
 			break;
 
 		default:
-			external.wnd.params[0].warn( 'EVNT: selected menubar option ' + id );
+			GetMainWindow().warn( 'EVNT: selected menubar option ' + id );
 	}
 }
 
@@ -1556,36 +1851,47 @@ function AvatarZoom ()
 {
 	if ( gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).Avatar.length == 40 && event.button == 1 )
 	{
-		var W = 112;
-		var H = 112;
+		var W = 212;
+		var H = 212;
 		var Popup = window.createPopup();
-		var Picture = Popup.document.createElement( 'DIV' );
-		Picture.attachEvent(
-			'onselectstart',
-			function ()
-			{
-				return false;
-			}
-		);
-		Picture.attachEvent(
-			'onmousedown',
-			function ()
-			{
-				Popup.hide();
-			}
-		);
-		with ( Picture.style )
+		var Picture = Popup.document.createElement('DIV');
+		var Img = Popup.document.createElement('IMG');
+		
+		Img.src = gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).AvatarPath + gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).Avatar;
+		
+		Picture.attachEvent( 'onselectstart', function ()
+		{
+			return false;
+		});
+		
+		Picture.attachEvent( 'onmousedown', function ()
+		{
+			Popup.hide();
+		});
+		
+		with (Picture.style)
 		{
 			cursor = 'default';
 			width = '100%';
 			height = '100%';
-			border = '1x solid threeddarkshadow';
-			background = 'window no-repeat center center';
-			backgroundImage = 'url( ' + gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).AvatarPath + gContainer.Trackers.Item( gContainer.ActiveTrackerAddress ).Avatar + ')';
+			border = '1px solid threeddarkshadow';
 		}
+		
+		with (Img.style)
+		{
+			display = 'block';
+			width = '200px';
+			height = '200px';
+			margin = '5px';
+		}
+		
 		Popup.document.Popup = Popup;
+		Picture.appendChild(Img);
 		Popup.document.body.insertAdjacentElement( 'beforeEnd', Picture );
-		Popup.show( event.x - event.offsetX + event.srcElement.width / 2 - W / 2, event.y - event.offsetY + event.srcElement.height / 2 - H / 2, W, H, document.body );
+		var rect = document.getElementById('mode-avatar').getBoundingClientRect();
+		var posx = external.globals( 'Translator' ).Direction ? ( rect.right - W ) : rect.left;
+		var posy = rect.top;
+		Popup.show( posx, posy, W, H, document.body );
 	}
 }
 
@@ -1710,44 +2016,45 @@ function MouseMenu ()
 	Menu.AddItem( true, false, false, false, 0, external.globals( 'Translator' ).Translate( 'main', 'menu_history' ), 6 );
 	Menu.AddItem( Connected, false, false, false, 0, external.globals( 'Translator' ).Translate( 'main', 'menu_profile' ), 7 );
 
-	var posx = external.globals( 'Translator' ).Direction ? (window.screenLeft + external.wnd.width - 50) : (window.screenLeft + 42);
-	var posy = window.screenTop + 48;
+	var rect = document.getElementById('mode-bottom').getBoundingClientRect();
+	var posx = external.globals( 'Translator' ).Direction ? (window.screenLeft + rect.right) : (window.screenLeft + rect.left);
+	var posy = window.screenTop + rect.bottom;
 	Menu.Show( posx, posy, external.globals( 'Translator' ).Direction );
 
 	switch ( Menu.Choice )
 	{
 //		case 1:
-//			external.wnd.params[0].dial_file( ShortAddress + '/' + Resource );
+//			GetMainWindow().dial_file( ShortAddress + '/' + Resource );
 //		break;
 		case 200:
-			external.wnd.params[0].dial_conference_create();
+			GetMainWindow().dial_conference_create();
 		break;
 		case 3:
 			var dom = new ActiveXObject( 'Msxml2.DOMDocument' );
 			dom.loadXML( '<presence type="subscribe"/>' );
 			dom.documentElement.setAttribute( 'to', gContainer.ActiveTrackerAddress );
-			external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+			GetMainWindow().warn( 'SENT: ' + dom.xml );
 			external.XMPP.SendXML( dom );
 			external.wnd.messageBox( false, external.globals( 'Translator' ).Translate( 'main', 'msg_cl_adding', [ gContainer.ActiveTrackerAddress ] ), external.globals( 'softwarename' ), 0 | 64 );
 		break;
 		case 4:
-			external.wnd.params[0].external.globals( 'ClientRoster' ).Items.Item( ShortAddress ).ChangeName();
+			GetMainWindow().external.globals( 'ClientRoster' ).Items.Item( ShortAddress ).ChangeName();
 		break;
 		case 5:
-			external.wnd.params[0].dial_block( ShortAddress );
+			GetMainWindow().dial_block( ShortAddress );
 		break;
 		case 6:
-			external.wnd.params[0].dial_history( ShortAddress );
+			GetMainWindow().dial_history( ShortAddress );
 		break;
 		case 7:
-			external.wnd.params[0].dial_userinfo( ShortAddress + '/' + Resource );
+			GetMainWindow().dial_userinfo( ShortAddress + '/' + Resource );
 		break;
 
 		default:
 			if ( Menu.Choice > 200 && Menu.Choice - 201 < rooms.length )
 			{
 				if ( external.globals( 'ConferenceSessionPool' ).Trackers.Exists( rooms[ Menu.Choice - 201 ] ) )
-					external.wnd.params[0].dial_conference_invite( external.globals( 'ConferenceSessionPool' ).Trackers.Item( rooms[ Menu.Choice - 201 ] ), ShortAddress, '' );
+					GetMainWindow().dial_conference_invite( external.globals( 'ConferenceSessionPool' ).Trackers.Item( rooms[ Menu.Choice - 201 ] ), ShortAddress, '' );
 			}
 			else if ( Menu.Choice >= 1000 && Menu.Choice - 1001 < plugindata.length )
 			{
@@ -1838,13 +2145,21 @@ function TabAddDeactivate ()
  */
 function TabAddStart ()
 {
-	external.wnd.params[0].dial_chat( document.getElementById( 'new-tab-address' ).value );
+	GetMainWindow().dial_chat( document.getElementById( 'new-tab-address' ).value );
 }
 
 /* Send :yes:
 */
 function SendLike() {
-  SendEmoticons(':yes:');
+	SendEmoticons(':yes:');
+}
+
+/* Вставить текст в 'send-text'
+*/
+function InsertTextInSendText( text ) {
+	document.getElementById( 'send-text' ).value = text;
+	if ( ! document.getElementById( 'send-text' ).disabled )
+		document.getElementById( 'send-text' ).focus();
 }
 
 /* Send emoticon text
@@ -1889,13 +2204,13 @@ function SendEmoticons(emoticons)
 	{
 	}
 
-	external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+	GetMainWindow().warn( 'SENT: ' + dom.xml );
 	external.XMPP.SendXML( dom );
 
 	var Message = new XMPPMessage();
 	Message.FromDOM( dom );
 	document.frames( 'iframe-' + Tracker.Address.ShortAddress() ).onMessage( Message );
-	external.wnd.params[0].history_add( Tracker.Address.ShortAddress(), Message.Stamp, Message.Body, false );
+	GetMainWindow().history_add( Tracker.Address.ShortAddress(), Message.Stamp, Message.Body, false );
 
 }
 
@@ -1982,7 +2297,7 @@ function SendAttentionMessage ()
 	{
 	}
 
-	external.wnd.params[0].warn( 'SENT: ' + dom.xml );
+	GetMainWindow().warn( 'SENT: ' + dom.xml );
 	external.XMPP.SendXML( dom );
 
 	dom.documentElement.firstChild.text = ( document.getElementById( 'send-text' ).value.length > 0 ?  document.getElementById( 'send-text' ).value : external.globals( 'Translator' ).Translate( 'chat-container', 'drew_attention' ));
@@ -1990,7 +2305,7 @@ function SendAttentionMessage ()
 	var Message = new XMPPMessage();
 	Message.FromDOM( dom );
 	document.frames( 'iframe-' + Tracker.Address.ShortAddress() ).onMessage( Message );
-	external.wnd.params[0].history_add( Tracker.Address.ShortAddress(), Message.Stamp, Message.Body , false );
+	GetMainWindow().history_add( Tracker.Address.ShortAddress(), Message.Stamp, Message.Body , false );
 
 	document.getElementById( 'send-text' ).detachEvent( 'onpropertychange', Typing );
 	document.getElementById( 'send-text' ).value = '';
@@ -2017,7 +2332,7 @@ function SendAttentionMessage ()
 function UndoClosingLastTab ()
 {
 	if ( gContainer.SessionPool.RecentTrackers.length )
-			external.wnd.params[0].dial_chat( gContainer.SessionPool.RecentTrackers.pop() );
+			GetMainWindow().dial_chat( gContainer.SessionPool.RecentTrackers.pop() );
 }
 
 /** Create title for help

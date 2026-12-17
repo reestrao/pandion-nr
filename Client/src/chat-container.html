@@ -115,12 +115,42 @@
 							<BUTTON
 								oncontextmenu="return false"
 								class=toolbar-button
+								id=btn-history
+								onmouseover="ToolbarButtonMouseOver( this )"
+								onmouseout="ToolbarButtonMouseOut( this )"
+								onclick="GetMainWindow().dial_history( gContainer.ActiveTrackerAddress )"
+							>
+								<SPAN id=txt-history></SPAN>
+							</BUTTON>
+							<BUTTON
+								oncontextmenu="return false"
+								class=toolbar-button
 								id=btn-font
 								onmouseover="ToolbarButtonMouseOver( this )"
 								onmouseout="ToolbarButtonMouseOut( this )"
 								onclick="dial_font()"
 							>
 								<SPAN id=txt-font></SPAN>
+							</BUTTON>
+							<BUTTON
+								oncontextmenu="return false"
+								class=toolbar-button
+								id=btn-done
+								onmouseover="ToolbarButtonMouseOver( this )"
+								onmouseout="ToolbarButtonMouseOut( this )"
+								onclick="InsertTextInSendText('готово')"
+							>
+								<SPAN>Готово</SPAN>
+							</BUTTON>
+							<BUTTON
+								oncontextmenu="return false"
+								class=toolbar-button
+								id=btn-clear
+								onmouseover="ToolbarButtonMouseOver( this )"
+								onmouseout="ToolbarButtonMouseOut( this )"
+								onclick="InsertTextInSendText('')"
+							>
+								<SPAN>Очистить</SPAN>
 							</BUTTON>
 							<BUTTON
 								oncontextmenu="return false"

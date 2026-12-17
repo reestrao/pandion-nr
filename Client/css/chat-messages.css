@@ -2,97 +2,76 @@ BODY {
 	margin: 4px 0 0 4px;
 	cursor: text;
 }
-A {
+A, .history-body-recv A, .history-body-send A {
 	color: blue;
 	text-decoration: underline;
 }
-A:hover {
+A:hover, .history-body-recv A:hover, .history-body-send A:hover {
 	color: red;
 	text-decoration: underline;
 }
-.name-recv {
-	width: 100%;
-	font-family: Arial;
-	font-size: 14px;
-	font-weight: bold;
-	color: #eaca35;
-	border-bottom: 1px solid #d3d5d6;
-	text-overflow: ellipsis;
-	overflow: hidden;
-}
-.name-send {
-	width: 100%;
-	font-family: Arial;
-	font-size: 14px;
-	font-weight: bold;
-	color: #96d444;
-	border-bottom: 1px solid #d3d5d6;
-	text-overflow: ellipsis;
-	overflow: hidden;
-}
-.body-recv {
-	padding: 0 0 4px 4px;
-	font-family: Arial;
-	font-size: 9pt;
-	color: #00396d;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-.attention-body-recv {
-	padding: 10px 0 10px 28px;
-	font-family: Arial;
-	font-size: 12pt;
-	color: #bf2725;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	font-weight: bold;
-	background: url(../images/attention/attention_recv.png) no-repeat left center;
-}
-.body-send {
-	padding: 0 0 4px 4px;
-	font-family: Arial;
-	font-size: 9pt;
-	color: #004200;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-.attention-body-send {
-	padding: 10px 0 10px 28px;
-	font-family: Arial;
-	font-size: 12pt;
-	color: #48444A;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	font-weight: bold;
-background: url(../images/attention/attention_send.png) no-repeat left center;
-}
-.date {
+.date, .history-date {
 	width: 100%;
 	padding: 0;
-	margin: 8px 0 6px 0;
-	font-family: Arial;
-	font-size: 14px;
+	margin: 8px 0 8px 0;
+	font-family: Calibri;
+	font-size: 12pt;
 	font-weight: bold;
-	color: #d4dae0;
-	border-top: 1px solid #d4dae0;
+	color: #1a7ab0;
+/*	border-top: 1px solid #d4dae0;*/
 	text-overflow: ellipsis;
 	overflow: hidden;
 }
-.time {
+.name-recv, .name-send, .history-name-recv, .history-name-send {
+	width: 100%;
+	font-family: Calibri;
+	font-size: 12pt;
+	font-weight: bold;
+	border-bottom: 1px solid #d3d5d6;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+.name-recv, .history-name-recv {
+	color: #009040;
+}
+.name-send, .history-name-send {
+	color: #cc3333;
+}
+.body-recv, .body-send, .history-body-recv, .history-body-send {
+	padding: 0 0 4px 4px;
+	font-family: Calibri;
+	font-size: 12pt;
+	color: #333333;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.attention-body-recv, .attention-body-send {
+	padding: 10px 0 10px 28px;
+	font-family: Calibri;
+	font-size: 12pt;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-weight: bold;
+}
+.attention-body-recv {
+	color: #bf2725;
+	background: url(../images/attention/attention_recv.png) no-repeat left center;
+}
+.attention-body-send {
+	color: #48444A;
+	background: url(../images/attention/attention_send.png) no-repeat left center;
+}
+.history-body-recv IMG, .history-body-send IMG {
+/*	filter: progid:DXImageTransform.Microsoft.Alpha( opacity = 50 );*/
+}
+.time, .me-time, .history-time, .history-me-time {
 	padding: 0 2px 0 0;
 	text-align: right;
 	font-family: Tahoma;
 	font-size: 10px;
 	color: #848A8B;
 }
-.me-time {
-	padding: 0 2px 0 0;
-	text-align: right;
-	font-family: Tahoma;
-	font-size: 10px;
-	color: #848A8B;
-}
-.me {
+.me, .history-me {
 	font-family: Tahoma;
 	font-size: 12px;
 	color: purple;
@@ -134,77 +113,6 @@ background: url(../images/attention/attention_send.png) no-repeat left center;
 	height: 20px;
 	width: 22px;
 	margin: 0 0 2px 2px;
-}
-.history-date {
-	width: 100%;
-	padding: 0;
-	margin: 8px 0 6px 0;
-	font-family: Arial;
-	font-size: 14px;
-	font-weight: bold;
-	color: #B4B6B6;
-	border-top: 1px solid #E9EAEA;
-	text-overflow: ellipsis;
-	overflow: hidden;
-}
-.history-time {
-	padding: 0 2px 0 0;
-	text-align: right;
-	font-family: Tahoma;
-	font-size: 10px;
-	color: #B4B6B6;
-}
-.history-me-time {
-	padding: 0 2px 0 0;
-	text-align: right;
-	font-family: Tahoma;
-	font-size: 10px;
-	color: #B4B6B6;
-}
-.history-me {
-	font-family: Tahoma;
-	font-size: 12px;
-	color: #C8BAD6;
-	margin: 0 4px 4px 0;
-}
-.history-name-recv {
-	width: 100%;
-	font-family: Arial;
-	font-size: 14px;
-	font-weight: bold;
-	color: #D4CFB9;
-	border-bottom: 1px solid #E9EAEA;
-	text-overflow: ellipsis;
-	overflow: hidden;
-}
-.history-name-send {
-	width: 100%;
-	font-family: Arial;
-	font-size: 14px;
-	font-weight: bold;
-	color: #C6D0BA;
-	border-bottom: 1px solid #E9EAEA;
-	text-overflow: ellipsis;
-	overflow: hidden;
-}
-.history-body-recv, .history-body-send {
-	padding: 0 0 4px 4px;
-	font-family: Arial;
-	font-size: 9pt;
-	color: #5B7389;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-.history-body-recv A, .history-body-send A {
-	color: #ACACD2;
-	text-decoration: underline;
-}
-.history-body-recv A:hover, .history-body-send A:hover {
-	color: #D2ACAC;
-	text-decoration: underline;
-}
-.history-body-recv IMG, .history-body-send IMG {
-	filter: progid:DXImageTransform.Microsoft.Alpha( opacity = 50 );
 }
 
 /* RTL */

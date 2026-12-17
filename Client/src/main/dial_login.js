@@ -27,9 +27,9 @@ function dial_login ( visible )
 	 */
 	document.getElementById( 'content-dialog' ).style.display = 'none';
 	document.getElementById( 'signin-dialog' ).style.display = 'block';
-	external.wnd.MinWidth = 330;
+	external.wnd.MinWidth = 350;
 	external.wnd.MinHeight = 560;
-	external.wnd.setSize( Math.max( external.globals( 'lastwidth' ), 330 ), Math.max( external.globals( 'lastheight' ), 560 ) );
+	external.wnd.setSize( Math.max( external.globals( 'lastwidth' ), 350 ), Math.max( external.globals( 'lastheight' ), 560 ) );
 	MenuBarUpdate();
 	if ( visible )
 	{

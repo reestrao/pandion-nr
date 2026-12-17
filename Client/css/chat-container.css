@@ -159,18 +159,19 @@ textarea, input, button {
 /* Chat state notification
  */
 #user-typing-area {
-	height: 29px;
+	height: 34px;
 	background-color: #ffffff;
 }
 #user-typing-bar {
 	display: block;
-	height: 26px;
+	height: 31px;
 	margin: 3px 3px 0 3px;
 	padding: 3px;
 	border: 1px #94d4ff solid;
 	background-color: infobackground;
 	font-family: "Segoe UI", Tahoma;
-	font-size: 11px;
+	font-size: 14px;
+	font-weight: bold;
 	color: #478ec5;
 }
 #user-typing {
@@ -202,8 +203,11 @@ textarea, input, button {
 	height: 60px;
 }
 #btn-send {
-	margin: 4px 2px 0 0;
+/*	margin: 4px 2px 0 0;
 	height: 52px;
+	width: 100%;*/
+	margin: 0;
+	height: 100%;
 	width: 100%;
 }
 #send-text {
@@ -239,14 +243,14 @@ textarea, input, button {
 	background-repeat: no-repeat;
 	float: left;
 	height: 28px;
-	width: 127px;
+	width: 160px;
 }
 .tab-bar-button-active {
 	background-image: url(../images/chat-container/tab-button.png);
 	background-repeat: no-repeat;
 	float: left;
 	height: 28px;
-	width: 127px;
+	width: 160px;
 }
 .tab-bar-text {
 	color: #4f575c;
@@ -254,7 +258,7 @@ textarea, input, button {
 	margin: 6px 0 0 4px;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	width: 103px;
+	width: 136px;
 }
 .tab-bar-text-active {
 	color: #0e6cc3;
@@ -263,7 +267,7 @@ textarea, input, button {
 	margin: 6px 0 0 4px;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	width: 81px;
+	width: 114px;
 }
 .tab-avatar {
 	float: left;
@@ -345,7 +349,9 @@ textarea, input, button {
 .toolbar-button-over {
 	color: buttontext;
 	background-color: transparent;
-	border: 1px buttontext solid;
+	border: none;
+	border-left: 1px #b0bbc4 solid;
+	border-right: 1px #b0bbc4 solid;
 	margin-left: 1px;
 	margin-right: 1px;
 }
@@ -355,12 +361,24 @@ textarea, input, button {
 	background: no-repeat left center;
 	height: 24px;
 }
-
+/*Скрываем кнопки*/
+#btn-background, #btn-send-like/*, #btn-get-attention*/ {
+	display: none !important;
+}
 #btn-emoticons span {
 	background-image: url(../images/chat-container/emoticon.png);
 }
+#btn-history span {
+	background-image: url(../images/chat-container/history.png);
+}
 #btn-font span {
 	background-image: url(../images/chat-container/font.png);
+}
+#btn-done span {
+	background-image: url(../images/chat-container/done.png);
+}
+#btn-clear span {
+	background-image: url(../images/chat-container/clear.png);
 }
 #btn-background span {
 	background-image: url(../images/chat-container/theme.png);

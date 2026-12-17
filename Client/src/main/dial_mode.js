@@ -14,8 +14,9 @@ function dial_mode ()
 	Menu.AddItem( true, false, false, false, 0, external.globals( 'Translator' ).Translate( 'main', 'menu_status_change' ), 1 );
 	Menu.AddItem( true, false, false, false, 0, external.globals( 'Translator' ).Translate( 'main', 'menu_axn_avatar' ), 9 );
 	Menu.AddItem( true, false, false, false, 0, external.globals( 'Translator' ).Translate( 'main', 'menu_axn_profile' ), 10 );
-	var posx = external.globals( 'Translator' ).Direction ? (window.screenLeft + external.wnd.width - 50) : (window.screenLeft + 50);
-	var posy = window.screenTop + 48;
+	var rect = document.getElementById('mode-bottom').getBoundingClientRect();
+	var posx = external.globals( 'Translator' ).Direction ? (window.screenLeft + rect.right) : (window.screenLeft + rect.left);
+	var posy = window.screenTop + rect.bottom;
 	Menu.Show( posx, posy, external.globals( 'Translator' ).Direction );
 
 	var msg = external.globals( 'cfg' ).Item( 'lastmsg' );

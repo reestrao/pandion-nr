@@ -57,7 +57,7 @@
     </item>
     
     <item id="mode-avatar">
-      <title>Выбрать другую аватару</title>
+      <title>Выбрать другой аватар</title>
     </item>
     <item id="mode-bar">
       <title>Изменить сообщение о статусе</title>
@@ -146,7 +146,7 @@
     <code id="menu_axn_create">&amp;Создать комнату...</code>
     <code id="menu_axn_password">Изменить &amp;пароль...</code>
     <code id="menu_axn_profile">&amp;Изменить профиль...</code>    
-    <code id="menu_axn_avatar">Изменить &amp;аватару...</code>
+    <code id="menu_axn_avatar">Изменить &amp;аватар...</code>
 
     <code id="menu_tool">&amp;Инструменты</code>
     <code id="menu_tool_transport">&amp;Транспорты</code>
@@ -160,12 +160,12 @@
     <code id="menu_tool_aot">&amp;Поверх всех окон</code>
     <code id="menu_tool_settings">&amp;Настройки</code>
     
-    <code id="menu_tool_theme">&amp;тема</code>
-    <code id="menu_tool_theme_blue">&amp;синий</code>
+    <code id="menu_tool_theme">&amp;Тема</code>
+    <code id="menu_tool_theme_blue">&amp;Синий</code>
     <code id="menu_tool_theme_default">&amp;По умолчанию</code>
     <code id="menu_tool_theme_grey">&amp;Серый</code>
-    <code id="menu_tool_theme_pink">&amp;розовый</code>
-    <code id="menu_tool_theme_green">&amp;зеленый</code>
+    <code id="menu_tool_theme_pink">&amp;Розовый</code>
+    <code id="menu_tool_theme_green">&amp;Зеленый</code>
 
     <code id="menu_help">С&amp;правка</code>
     <code id="menu_help_welcome">Окно &amp;приветствия</code>
@@ -177,13 +177,14 @@
 
     <code id="menu_tray_about">&amp;О программе ${0}</code>
     <code id="menu_tray_settings">&amp;Настройки</code>
+	<code id="tray_message">Входящие сообщения от:</code>
 
     <code id="wnd_autoupdate">Обновление ${0}</code>
     <code id="wnd_vcard_edit">Информация о пользователе</code>
     <code id="wnd_about">О программе ${0}</code>
     <code id="wnd_signup">Регистрация нового пользователя - ${0}</code>
     <code id="wnd_adduser">Добавление контакта</code>
-    <code id="wnd_avatar">Изменить аватару</code>
+    <code id="wnd_avatar">Изменить аватар</code>
     <code id="wnd_room_browse">Комнаты конференций</code>
     <code id="wnd_room_create">Создание новой конференции</code>
     <code id="wnd_conference_invite">Пригласить собеседников</code>
@@ -400,11 +401,11 @@
     </item>
     <code id="error_size">Не удается загрузить картинку. Размер файла превышает 8 килобайт.</code>
     <code id="error_empty">Не удается загрузить картинку. Файл пустой.</code>
-    <code id="error_load">Предупреждение: не удается загрузить картинки аватар.&#13;&#13;${0}</code>
-    <code id="menu_use">Использовать эту аватару</code>
+    <code id="error_load">Предупреждение: не удается загрузить картинки аватаров.&#13;&#13;${0}</code>
+    <code id="menu_use">Использовать этот аватар</code>
     <code id="menu_saveas">Сохранить как...</code>
     <code id="menu_delete">Удалить</code>
-    <code id="wnd_select">Выбрать картинку аватары</code>
+    <code id="wnd_select">Выбрать картинку аватара</code>
     <code id="saveas_files">Файлы картинок</code>
     <code id="image_files">Файлы картинок меньше 8kB</code>
     <code id="all_files">Все файлы</code>
@@ -1333,9 +1334,9 @@
     <code id="copyall">Копировать все</code>
     <code id="clear">Очистить</code>
     <code id="selectall">Выбрать все</code>
-    <code id="quotetext">котировка</code>
-    <code id="saystoyou">говорит тебе:</code>
-    <code id="yousayto">ты говоришь</code> 
+    <code id="quotetext">Цитировать</code>
+    <code id="saystoyou">Говорит тебе:</code>
+    <code id="yousayto">Ты говоришь</code> 
   </window>
   <window name="chat-container">
     <item id="txt-new-tab-title">
@@ -1345,6 +1346,10 @@
       <title>Показать о чем ты думаешь или что делаешь</title>
       <accessKey>e</accessKey>
     </item>
+	<item id="btn-history">
+      <title>История сообщений</title>
+      <accessKey></accessKey>
+	</item>
     <item id="btn-font">
       <title>Изменить цвет текста или стиль</title>
       <accessKey>f</accessKey>
@@ -1353,19 +1358,20 @@
       <title>Выберите другой фоновый рисунок</title>
       <accessKey>b</accessKey>
     </item>
-    
     <item id="btn-get-attention">
       <title></title>
       <accessKey>g</accessKey>
     </item>
     <item id="btn-send-like">
-      <title>послать :yes:</title>
+      <title>Послать :yes:</title>
       <accessKey>y</accessKey>
     </item>
-
     <item id="txt-emoticons">
       <innerText>Смайлики</innerText>
     </item>
+	<item id="txt-history">
+      <innerText>История</innerText>
+   </item>
     <item id="txt-font">
       <innerText>Шрифт</innerText>
     </item>
@@ -1396,7 +1402,7 @@
     <code id="attention-enabled">Привлечь внимание!</code>
     <code id="attention-disabled">"Привлечь внимание", отключено или не поддерживается!</code>
     <code id="attention-message">Отправить сообщение с "Привлечением внимания"</code>
-    <code id="tt-avatar">Показать полноразмерную аватару</code>
+    <code id="tt-avatar">Показать полноразмерный аватар</code>
     <code id="tt-messages">Сообщение было отправлено и получено</code>
     <code id="tt-close">Закрыть данный диалог</code>
     <code id="msg_typing">${0} набирает сообщение.</code>
@@ -1450,7 +1456,7 @@
     <code id="menu_tool_emoticons">&amp;Отображать смайлики</code>
     <code id="menu_tool_settings">&amp;Настройки</code>
     <code id="menu_tool_spellcheck">&amp;Проверка орфографии</code>
-    <code id="menu_tool_flashingavatar">&amp;Аватар Постоянно моргание</code>
+    <code id="menu_tool_flashingavatar">&amp;Постоянное моргание аватара</code>
   </window>
   <window name="conference-bookmarks-add">
     <item id="txt_address">
@@ -1753,11 +1759,44 @@
     <code id="error-item-not-found">Ошибка: конференция закрыта</code>
   </window>
   <window name="preferences">
+	<item id="txt_onewindow">
+	  <innerText>Чаты и ростер в одном окне (Требуется перезагрузка)</innerText>
+	</item>
+	<item id="txt_onlytray">
+	  <innerText>Складывать в трей при закрытии</innerText>
+	</item>
+	<item id="txt_tabiconmode">
+	  <innerText>Отображать на вкладках чатов:</innerText>
+	</item>
+	<item id="txt_tabmodeavatar">
+	  <innerText>Аватар</innerText>
+	</item>
+	<item id="txt_tabmodestatus">
+	  <innerText>Статус</innerText>
+	</item>
+	<item id="txt_idletime">
+	  <innerText>Автоматически менять статус на «Отсутствую» через:</innerText>
+	</item>
+	<item id="txt_idleminutes">
+	  <innerText>минут (0 - никогда)</innerText>
+	</item>
+	<item id="txt_historylimit">
+	  <innerText>Размер предварительно загружаемой истории:</innerText>
+	</item>
+	<item id="txt_messagescount">
+	  <innerText>сообщений</innerText>
+	</item>
+	<item id="txt_senderstyles">
+	  <innerText>Использовать формат текста отправителя</innerText>
+	</item>
+	<item id="txt_alertonline">
+	  <innerText>Показывать уведомления, когда кто-либо подключается к сети</innerText>
+	</item>
     <item id="txt_blocking">
-      <innerText>Список игнорируемых содержит адреса людей, от которых вы не хотите получать сообщения.</innerText>
+      <innerText>Список игнорируемых содержит адреса людей, от которых вы не хотите получать сообщения</innerText>
     </item>
     <item id="txt_msgnotinlist">
-      <innerText>Показывать сообщения от людей вне списка контактов.</innerText>
+      <innerText>Показывать сообщения от людей вне списка контактов</innerText>
     </item>
     <item id="txt_blockinglist">
       <innerText>Список игнорируемых</innerText>
@@ -1772,7 +1811,7 @@
       <innerText>Настройки соединения</innerText>
     </item>
     <item id="txt_connection_desc">
-      <innerText>Изменить способ подключения к серверу мгновенными сообщениями.</innerText>
+      <innerText>Изменить способ подключения к серверу мгновенными сообщениями</innerText>
     </item>
     <item id="btn_connection_settings">
       <value>Настроить соединение</value>
@@ -1796,7 +1835,7 @@
       <innerText>Автоматически проверять наличие обновлений программного обеспечения</innerText>
     </item>
     <item id="txt_attention">
-      <innerText>Позволяет Внимание Звонки</innerText>
+      <innerText>Разрешить привлекать внимание</innerText>
     </item>
     <item id="txt_auth_request">
       <innerText>Когда кто-то запрашивает мою авторизацию</innerText>
@@ -1843,6 +1882,12 @@
     <item id="btn_cancel">
       <value>Отмена</value>
     </item>
+	<item id="lbl_general">
+      <innerText>Основные</innerText>
+    </item>
+	<item id="lbl_messages">
+      <innerText>Сообщения</innerText>
+    </item>
     <item id="lbl_blocking">
       <innerText>Игнорирование</innerText>
     </item>
@@ -1855,6 +1900,8 @@
     <item id="lbl_sound">
       <innerText>Мелодии</innerText>
     </item>
+	<code id="general">Основные настройки</code>
+	<code id="messages">Сообщения</code>
     <code id="blocking">Список игнорируемых</code>
     <code id="connection">Настройки соединения</code>
     <code id="privacy">Безопасность</code>

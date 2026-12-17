@@ -2,21 +2,26 @@
 <HEAD>
 <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=utf-8">
 <META HTTP-EQUIV="MSThemeCompatible" CONTENT="Yes">
+
+<SCRIPT src="main/preferences.js"></SCRIPT>
+
 <STYLE type="text/css">
 BODY {
 	cursor: default;
 	margin: 0px;
 	padding: 0px;
 }
-TEXTAREA.text, INPUT.text {
+TEXTAREA.text, INPUT.text, BUTTON, SELECT {
+	height: 20px;
 	padding-left: 1px;
-	font-family: Tahoma;
-	font-size: 11px;
+	font-family: Arial;
+	font-size: 9pt;
 }
 INPUT.disabled {
+	height: 20px;
 	padding-left: 2px;
-	font-family: Tahoma;
-	font-size: 11px;
+	font-family: Arial;
+	font-size: 9pt;
 	background-color: buttonface;
 	color: graytext;
 }
@@ -25,11 +30,11 @@ FIELDSET {
 }
 TD {
 	font-family: Arial;
-	font-size: 11px;
+	font-size: 9pt;
 	color: windowtext;
 }
 TD.tree {
-	padding: 3px;
+	padding: 5px;
 }
 DIV.panel {
 	display: none;
@@ -40,305 +45,13 @@ DIV.panel {
 	color: #4f575c;
 	border: 2px groove;
 	font-family: Arial;
-	font-size: 12px;
+	font-size: 10pt;
 	font-weight: bold;
 	padding: 3px;
 	padding-left: 8px;
 	background-image: url( ../images/misc/tab-bar-lite.gif );
 }
 </STYLE>
-<SCRIPT language=JSCript>
-
-function handle_keyboard ()
-{
-	var key = event.keyCode;
-
-	if ( key == 37 || key == 38 )
-	// left or up: move selection to previous item in tree
-	{
-		var rows = document.getElementById( 'tree' ).rows;
-		for ( var i = 0; i < rows.length; i++ )
-			if ( rows(i).isCurrentSelection )
-			{
-				for( var j = i - 1; j >= 0 && rows(j).style.display == 'none'; --j );
-				if ( j >= 0 )
-					tree_select( rows(j) );
-				break;
-			}
-		event.returnValue = false;
-	}
-	else if ( key == 39 || key == 40 )
-	// right or down: move selection to next item in tree
-	{
-		var rows = document.getElementById( 'tree' ).rows;
-		for ( var i = 0; i < rows.length; i++ )
-			if ( rows(i).isCurrentSelection )
-			{
-				for( var j = i + 1; j < rows.length && rows(j).style.display == 'none'; ++j );
-				if ( j < rows.length )
-					tree_select( rows(j) );
-				break;
-			}
-		event.returnValue = false;
-	}
-}
-
-function tree_goto ( section )
-{
-	var rows = document.getElementById( 'tree' ).rows;
-	for ( var i = 0; i < rows.length; i++ )
-		if ( rows(i).section == section )
-		{
-			if ( ! rows(i).isCurrentSelection )
-				tree_select( rows(i) );
-			break;
-		}
-}
-
-function tree ()
-{
-	var row = window.event.srcElement;
-	while ( typeof row.section == 'undefined' )
-		row = row.parentElement;
-
-	if ( ! row.isCurrentSelection )
-		tree_select( row );
-
-	document.getElementById( 'tree' ).focus();
-}
-
-function tree_select ( row )
-{
-	external.globals( 'cfg' )( 'preferencessection' ) = row.section;
-	row.style.backgroundColor = 'highlight';
-	row.cells(0).style.color = 'highlighttext';
-	document.getElementById( 'header' ).innerText = external.globals( 'Translator' ).Translate( 'preferences', row.section );
-	document.getElementById( row.section ).style.display = 'block';
-
-	var rows = row.parentElement.rows;
-	for ( var i = 0; i < rows.length; i++ )
-		if ( rows(i).isCurrentSelection )
-		{
-			tree_deselect( rows(i) );
-			break;
-		}
-
-	row.isCurrentSelection = true;
-}
-
-function tree_deselect ( row )
-{
-	document.getElementById( row.section ).style.display = 'none';
-	row.style.backgroundColor = '';
-	row.cells(0).style.color = '';
-	row.isCurrentSelection = false;
-}
-
-function init ()
-{
-	external.globals( 'Translator' ).TranslateWindow( 'preferences', document );
-	document.onselectstart = document.ondragstart = function(){return event.srcElement.tagName=='TEXTAREA'||event.srcElement.tagName=='INPUT'};
-	document.oncontextmenu = function(){return !(event.srcElement.tagName=='INPUT'&&event.srcElement.type!='text')};
-	var cfg = external.globals( 'cfg' );
-	var doc = document.all;
-
-	var tree = document.getElementById( 'tree' );
-	tree.focus();
-	tree_goto( external.wnd.params[1] == '' ? cfg( 'preferencessection' ) : external.wnd.params[1] );
-
-	block_refresh();
-
-	doc.msgnotinlist.checked = cfg( 'msgnotinlist' ).toString() == 'true';
-	doc.startup.checked = external.FileExists( external.GetSpecialFolder( 0x0007 ) + '\\' + external.globals( 'softwarenamesafe' ) + '.lnk' )
-		|| external.FileExists( external.GetSpecialFolder( 0x0018 ) + '\\' + external.globals( 'softwarenamesafe' ) + '.lnk' );
-
-	doc.autoupdate.checked = external.globals( 'installupdates' ) == 'yes';
-
-//	doc.filetransferhost.value = cfg( 'filetransferhost' );
-//	doc.filetransferport.value = isNaN( parseInt( cfg( 'filetransferport' ), 10 ) ) ? 0 : parseInt( cfg( 'filetransferport' ), 10 );
-
-	doc.attention.checked = cfg( 'attention' ).toString() == 'true';
-	doc.history_store.checked = cfg( 'history_store' ).toString() == 'true';
-	
-
-	doc.soundmessage.checked = cfg( 'soundmessage' ).toString() == 'true';
-	doc.soundonline.checked = cfg( 'soundonline' ).toString() == 'true';
-	doc.soundattention.checked = cfg( 'soundattention' ).toString() == 'true';
-	doc.soundoffline.checked = cfg( 'soundoffline' ).toString() == 'true';
-	doc.soundmessagefile.value = cfg( 'soundmessagefile' );
-	doc.soundonlinefile.value = cfg( 'soundonlinefile' );
-	doc.soundattentionfile.value = cfg( 'soundattentionfile' );
-	doc.soundofflinefile.value = cfg( 'soundofflinefile' );
-
-	doc.authorization[ parseInt( cfg( 'authorization' ) ) ].checked = true;
-
-	external.wnd.hide( false );
-}
-
-function ok ()
-{
-	var cfg = external.globals( 'cfg' );
-
-	if ( save() )
-	{
-		if ( 6 == external.wnd.messageBox( true, external.globals( 'Translator' ).Translate( 'preferences', 'reconnect' ), external.globals( 'softwarename' ), 4 | 32 ) )
-		{
-			external.wnd.params[0].mode_new( -1, cfg( 'lastmsg' ) );
-			external.globals( 'XMPPConnected' ) = false;
-			external.wnd.params[0].Reconnect();
-		}
-	}
-
-	external.wnd.params[0].SettingsSave();
-	external.wnd.close();
-}
-
-function save ()
-{
-	var retval = false;
-	var cfg = external.globals( 'cfg' );
-	var doc = document.all;
-
-//	if ( external.globals( 'HTTPEnginePort' ) != 0 && cfg( 'filetransferport' ) != doc.filetransferport.value && doc.filetransferport.value != 0 )
-//	{
-//		external.HTTPEngine.StopListening( external.globals( 'HTTPEnginePort' ) );
-//		external.globals( 'HTTPEnginePort' ) = 0;
-//		external.HTTPEngine.Listen( doc.filetransferport.value );
-//	}
-//	cfg( 'filetransferhost' ) = doc.filetransferhost.value;
-//	cfg( 'filetransferport' ) = doc.filetransferport.value;
-
-	var LocalStartupLink = external.GetSpecialFolder( 0x0007 ) + '\\' + external.globals( 'softwarenamesafe' ) + '.lnk';
-	var CommonStartupLink = external.GetSpecialFolder( 0x0018 ) + '\\' + external.globals( 'softwarenamesafe' ) + '.lnk';
-	if ( doc.startup.checked )
-	{
-		if ( external.FileExists( CommonStartupLink ) && external.FileExists( LocalStartupLink ) )
-			external.File( LocalStartupLink ).Delete();
-		if ( ! external.FileExists( CommonStartupLink ) && ! external.FileExists( LocalStartupLink ) )
-		{
-			var Shortcut = external.Shortcut;
-			Shortcut.path = external.globals( 'cwd' ) + '..\\' + external.globals( 'softwarenamesafe' ) + '.exe';
-			Shortcut.Arguments = '/minimized';
-			Shortcut.IconLocation = external.globals( 'cwd' ) + '..\\images\\brand\\default.ico,0';
-			Shortcut.Save( external.GetSpecialFolder( 0x0007 ) + '\\' + external.globals( 'softwarenamesafe' ) + '.lnk' );
-		}
-	}
-	else
-	{
-		if ( external.FileExists( LocalStartupLink ) )
-			external.File( LocalStartupLink ).Delete();
-		if ( external.FileExists( CommonStartupLink ) )
-			external.File( CommonStartupLink ).Delete();
-	}
-
-	external.globals( 'installupdates' ) = doc.autoupdate.checked ? 'yes' : 'no';
-
-	cfg( 'msgnotinlist' ) = doc.msgnotinlist.checked;
-	cfg( 'history_store' ) = doc.history_store.checked;
-
-	if ( cfg( 'attention' ) != doc.attention.checked )
-	{
-		cfg( 'attention' ) = doc.attention.checked;
-		external.wnd.params[0].mode_new( external.globals( 'cfg' )( 'lastmode' ), external.globals( 'cfg' )( 'lastmsg' ) );
-	}
-	cfg( 'soundmessage' ) = doc.soundmessage.checked;
-	cfg( 'soundonline' ) = doc.soundonline.checked;
-	cfg( 'soundattention' ) = doc.soundattention.checked;
-	cfg( 'soundoffline' ) = doc.soundoffline.checked;
-	cfg( 'soundmessagefile' ) = doc.soundmessagefile.value;
-	cfg( 'soundonlinefile' ) = doc.soundonlinefile.value;
-	cfg( 'soundattentionfile' ) = doc.soundattentionfile.value;
-	cfg( 'soundofflinefile' ) = doc.soundofflinefile.value;
-
-	for ( var i = 0; i < doc.authorization.length; i++ )
-		if ( doc.authorization[i].checked )
-			cfg( 'authorization' ) = i;
-
-	return retval;
-}
-
-function block_row_click ()
-{
-	document.getElementById( 'block_btn_remove' ).disabled = false;
-	document.getElementById( 'block_btn_view' ).disabled = false;
-	var row = event.srcElement;
-	while ( ! row.jid )
-		row = row.parentElement;
-	if ( row.isCurrentSelection )
-		return;
-	row.style.backgroundColor = 'highlight';
-	row.cells(0).style.color = 'highlighttext';
-	var rows = row.parentElement.rows;
-	for ( var i = 0; i < rows.length; i++ )
-		if ( rows(i).isCurrentSelection )
-		{
-			rows(i).style.backgroundColor = '';
-			rows(i).cells(0).style.color = '';
-			rows(i).isCurrentSelection = false;
-			break;
-		}
-	row.isCurrentSelection = true;
-}
-
-function block_remove()
-{
-	var rows = document.getElementById( 'block_list' ).rows;
-	for ( var i = 0; i < rows.length; i++ )
-		if ( rows(i).isCurrentSelection )
-			external.wnd.params[0].dial_block( rows(i).jid );
-}
-
-function block_view_details ()
-{
-	var rows = document.getElementById( 'block_list' ).rows;
-	for ( var i = 0; i < rows.length; i++ )
-		if ( rows(i).isCurrentSelection )
-		{
-			external.wnd.params[0].dial_userinfo( rows(i).jid, '' );
-			break;
-		}
-}
-
-function block_refresh ()
-{
-	document.getElementById( 'block_btn_remove' ).disabled = true;
-	document.getElementById( 'block_btn_view' ).disabled = true;
-	var rows = document.getElementById( 'block_list' ).rows;
-	for ( var i = 0; i < rows.length; i++ )
-		rows.item(i).removeNode( true );
-	var list = document.getElementById( 'block_list' );
-	var keys = ( new VBArray( external.globals( 'block' ).Keys() ) ).toArray();
-	for ( var i = 0; i < keys.length; i++ )
-	{
-		var row = list.insertRow(-1);
-		row.jid = keys[i];
-		row.attachEvent( 'onmousedown', block_row_click );
-		var col = row.insertCell(-1);
-		col.style.paddingLeft = '2px';
-		col.innerText = keys[i];
-	}
-}
-
-function pick_soundfile ( field )
-{
-	var dialog;
-	try
-	{
-		var dialog = external.ComCtrl.ComDlg.GetFileName;
-		if ( document.getElementById( field ).value.length )
-			dialog.FileName = document.getElementById( field ).value;
-		dialog.Flags = 4 | 256;
-		dialog.Title = external.globals( 'Translator' ).Translate( 'preferences', 'choose_sound' );
-		dialog.Filter = external.globals( 'Translator' ).Translate( 'preferences', 'file_audio' ) + ' (*.wav, *.mp3, *.wma)|*.wav;*.mp3;*.wma;*.midi;*.mid;*.au|' + external.globals( 'Translator' ).Translate( 'preferences', 'file_any' ) + '|*.*';
-		document.getElementById( field ).value = dialog.DisplayOpen();
-	}
-	catch ( e )
-	{
-		return false;
-	}
-}
-
-</SCRIPT>
 </HEAD>
 
 <BODY scroll=no bgcolor=buttonface text=buttontext onload="init()" onkeypress="if(event.keyCode==27)external.wnd.close();">
@@ -353,6 +66,8 @@ function pick_soundfile ( field )
 
 <DIV style="background-color: window; border: 2px inset; width: 100%; height: 270px;" onkeydown="handle_keyboard()" tabindex=0>
 <TABLE id=tree border=0 cellspacing=0 cellpadding=0 width="100%" style="table-layout: fixed;">
+<TR section=general><TD class=tree onmousedown="tree()"><IMG align=top height=16 width=16 src="../images/preferences/tools.png">&nbsp;&nbsp;<SPAN id=lbl_general></SPAN></TD></TR>
+<TR section=messages><TD class=tree onmousedown="tree()"><IMG align=top height=16 width=16 src="../images/preferences/messages.png">&nbsp;&nbsp;<SPAN id=lbl_messages></SPAN></TD></TR>
 <TR section=blocking><TD class=tree onmousedown="tree()"><IMG align=top height=16 width=16 src="../images/preferences/wall.png">&nbsp;&nbsp;<SPAN id=lbl_blocking></SPAN></TD></TR>
 <TR section=connection><TD class=tree onmousedown="tree()"><IMG align=top height=16 width=16 src="../images/preferences/network.png">&nbsp;&nbsp;<SPAN id=lbl_connection></SPAN></TD></TR>
 <TR section=privacy><TD class=tree onmousedown="tree()"><IMG align=top height=16 width=16 src="../images/preferences/person.png">&nbsp;&nbsp;<SPAN id=lbl_privacy></SPAN></TD></TR>
@@ -366,6 +81,29 @@ function pick_soundfile ( field )
 
 <DIV id=header>&nbsp;</DIV>
 
+<!-- general -->
+<DIV id=general class=panel>
+<INPUT id=startup type=checkbox>&nbsp;<LABEL for=startup id=txt_startup></LABEL><BR>
+<INPUT id=onewindow type=checkbox>&nbsp;<LABEL for=onewindow id=txt_onewindow></LABEL><BR>
+<INPUT id=onlytray type=checkbox>&nbsp;<LABEL for=onlytray id=txt_onlytray></LABEL><BR>
+<INPUT id=alertonline type=checkbox>&nbsp;<LABEL for=alertonline id=txt_alertonline></LABEL><BR>
+<LABEL for=idletime id=txt_idletime></LABEL>&nbsp;<INPUT id=idletime type=text class=text style="width: 25px;">&nbsp;<LABEL id=txt_idleminutes></LABEL><BR>
+<BR><BR><BR>================= Эксперементальные настройки =================<BR>
+<INPUT id=test1 type=checkbox>&nbsp;<LABEL for=test1>Показывать окно чата при получении новых сообщений</LABEL><BR>
+<INPUT id=test2 type=checkbox>&nbsp;<LABEL for=test2>Переключать вкладку при получении новых сообщений</LABEL><BR>
+</DIV>
+
+<!-- messages -->
+<DIV id=messages class=panel>
+<INPUT id=history_store type=checkbox>&nbsp;<LABEL for=history_store id=txt_history_store></LABEL><BR>
+<INPUT id=tabbedchat type=checkbox>&nbsp;<LABEL for=tabbedchat>Использовать вкладки</LABEL><BR>
+<INPUT id=emoticon type=checkbox>&nbsp;<LABEL for=emoticon>Отображать смайлики</LABEL><BR>
+<INPUT id=flashingavatar type=checkbox>&nbsp;<LABEL for=flashingavatar>Постоянное моргание аватара</LABEL><BR>
+<INPUT id=senderstyles type=checkbox>&nbsp;<LABEL for=senderstyles id=txt_senderstyles></LABEL><BR>
+<LABEL for=historylimit id=txt_historylimit></LABEL>&nbsp;<INPUT id=historylimit type=text class=text style="width: 25px;">&nbsp;<LABEL id=txt_messagescount></LABEL><BR>
+<LABEL for=tabiconmode id=txt_tabiconmode></LABEL>&nbsp;<SELECT id="tabiconmode" style="width: 100px" onchange="tabiconmode_changed()"><OPTION value=avatar id=txt_tabmodeavatar></OPTION><OPTION value=status id=txt_tabmodestatus></OPTION></SELECT><BR>
+</DIV>
+
 <!-- Blocking List -->
 <DIV id=blocking class=panel>
 <DIV id=txt_blocking></DIV>
@@ -378,8 +116,8 @@ function pick_soundfile ( field )
 </TABLE>
 </DIV>
 <CENTER>
-<INPUT type=button disabled id=block_btn_remove style="margin-top: 8px; width: 130px; height: 24px; font-family: Tahoma; font-size: 11px;" onclick="block_remove()"> &nbsp;
-<INPUT type=button disabled id=block_btn_view style="margin-top: 8px; width: 130px; height: 24px; font-family: Tahoma; font-size: 11px;" onclick="block_view_details()">
+<INPUT type=button disabled id=block_btn_remove style="margin-top: 8px; width: 150px;" onclick="block_remove()"> &nbsp;
+<INPUT type=button disabled id=block_btn_view style="margin-top: 8px; width: 150px;" onclick="block_view_details()">
 </CENTER>
 </FIELDSET>
 </DIV>
@@ -401,14 +139,12 @@ function pick_soundfile ( field )
 <FIELDSET style="padding: 8px; padding-top: 0px; margin-top: 4px;">
 <LEGEND id=txt_connection_settings></LEGEND>
 <SPAN id=txt_connection_desc></SPAN>
-<INPUT type=button id=btn_connection_settings style="float: right; margin-top: 8px; width: 150px; height: 24px; font-family: Tahoma; font-size: 11px;" onclick="external.wnd.params[0].dial_connection_settings()">
+<INPUT type=button id=btn_connection_settings style="float: right; margin-top: 8px; width: 150px;" onclick="external.wnd.params[0].dial_connection_settings()">
 </FIELDSET>
 </DIV>
 
 <!-- Privacy -->
 <DIV id=privacy class=panel>
-<INPUT id=history_store type=checkbox>&nbsp;<LABEL for=history_store id=txt_history_store></LABEL><BR>
-<INPUT id=startup type=checkbox>&nbsp;<LABEL for=startup id=txt_startup></LABEL><BR>
 <INPUT id=autoupdate type=checkbox>&nbsp;<LABEL for=autoupdate id=txt_updates></LABEL><BR>
 <INPUT id=attention type=checkbox>&nbsp;<LABEL for=attention id=txt_attention></LABEL><BR>
 <BR>
@@ -424,16 +160,16 @@ function pick_soundfile ( field )
 <!-- Sounds -->
 <DIV id=sound class=panel>
 <INPUT id=soundmessage type=checkbox checked>&nbsp;<LABEL for=soundmessage id=txt_soundmessage></LABEL><BR>
-<INPUT id=soundmessagefile type=text class=text style="margin-left: 4px; width: 200px;"><INPUT type=button class=text id=btn_sound_message style="margin-left: 4px;" onclick="pick_soundfile( 'soundmessagefile' )"><BUTTON onclick="external.wnd.params[0].sound_play( document.getElementById( 'soundmessagefile' ).value, true )" style="margin-left: 4px; height: 20px; width: 20px;"><IMG src="../images/misc/play.gif"></BUTTON><BR>
+<INPUT id=soundmessagefile type=text class=text style="margin-left: 4px; width: 250px;"><INPUT type=button class=text id=btn_sound_message style="margin-left: 4px;" onclick="pick_soundfile( 'soundmessagefile' )"><BUTTON onclick="external.wnd.params[0].sound_play( document.getElementById( 'soundmessagefile' ).value, true )" style="margin-left: 4px; width: 20px;"><IMG src="../images/misc/play.gif"></BUTTON><BR>
 <BR>
 <INPUT id=soundonline type=checkbox checked>&nbsp;<LABEL for=soundonline id=txt_soundonline></LABEL><BR>
-<INPUT id=soundonlinefile type=text class=text style="margin-left: 4px; width: 200px;"><INPUT type=button class=text id=btn_sound_online style="margin-left: 4px;" onclick="pick_soundfile( 'soundonlinefile' )"><BUTTON onclick="external.wnd.params[0].sound_play( document.getElementById( 'soundonlinefile' ).value, true )" style="margin-left: 4px; height: 20px; width: 20px;"><IMG src="../images/misc/play.gif"></BUTTON><BR>
+<INPUT id=soundonlinefile type=text class=text style="margin-left: 4px; width: 250px;"><INPUT type=button class=text id=btn_sound_online style="margin-left: 4px;" onclick="pick_soundfile( 'soundonlinefile' )"><BUTTON onclick="external.wnd.params[0].sound_play( document.getElementById( 'soundonlinefile' ).value, true )" style="margin-left: 4px; width: 20px;"><IMG src="../images/misc/play.gif"></BUTTON><BR>
 <BR>
 <INPUT id=soundattention type=checkbox checked>&nbsp;<LABEL for=soundattention id=txt_soundattention></LABEL><BR>
-<INPUT id=soundattentionfile type=text class=text style="margin-left: 4px; width: 200px;"><INPUT type=button class=text id=btn_sound_attention style="margin-left: 4px;" onclick="pick_soundfile( 'soundattentionfile' )"><BUTTON onclick="external.wnd.params[0].sound_play( document.getElementById( 'soundattentionfile' ).value, true )" style="margin-left: 4px; height: 20px; width: 20px;"><IMG src="../images/misc/play.gif"></BUTTON><BR>
+<INPUT id=soundattentionfile type=text class=text style="margin-left: 4px; width: 250px;"><INPUT type=button class=text id=btn_sound_attention style="margin-left: 4px;" onclick="pick_soundfile( 'soundattentionfile' )"><BUTTON onclick="external.wnd.params[0].sound_play( document.getElementById( 'soundattentionfile' ).value, true )" style="margin-left: 4px; width: 20px;"><IMG src="../images/misc/play.gif"></BUTTON><BR>
 <BR>
 <INPUT id=soundoffline type=checkbox checked>&nbsp;<LABEL for=soundoffline id=txt_soundoffline></LABEL><BR>
-<INPUT id=soundofflinefile type=text class=text style="margin-left: 4px; width: 200px;"><INPUT type=button class=text id=btn_sound_offline style="margin-left: 4px;" onclick="pick_soundfile( 'soundofflinefile' )"><BUTTON onclick="external.wnd.params[0].sound_play( document.getElementById( 'soundofflinefile' ).value, true )" style="margin-left: 4px; height: 20px; width: 20px;"><IMG src="../images/misc/play.gif"></BUTTON><BR>
+<INPUT id=soundofflinefile type=text class=text style="margin-left: 4px; width: 250px;"><INPUT type=button class=text id=btn_sound_offline style="margin-left: 4px;" onclick="pick_soundfile( 'soundofflinefile' )"><BUTTON onclick="external.wnd.params[0].sound_play( document.getElementById( 'soundofflinefile' ).value, true )" style="margin-left: 4px; width: 20px;"><IMG src="../images/misc/play.gif"></BUTTON><BR>
 </DIV>
 
 </TD>
@@ -443,8 +179,8 @@ function pick_soundfile ( field )
 
 <DIV style="position: absolute; top: 278px; border-top: 2px groove; width: 100%;">&nbsp;</DIV>
 
-<INPUT type=submit style="position: absolute; top: 285px; left: 294px; width: 90px; height: 24px; font-family: Tahoma; font-size: 11px;" id=btn_ok>
-<INPUT type=button style="position: absolute; top: 285px; left: 390px; width: 90px; height: 24px; font-family: Tahoma; font-size: 11px;" id=btn_cancel onclick="external.wnd.close()">
+<INPUT type=submit style="position: absolute; top: 285px; left: 414px; width: 90px;" id=btn_ok>
+<INPUT type=button style="position: absolute; top: 285px; left: 510px; width: 90px;" id=btn_cancel onclick="cancel()">
 </FORM>
 
 </BODY>

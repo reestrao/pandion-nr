@@ -104,38 +104,91 @@ function XMPPMessage ()
 			this.ErrorMessage = node.text;
 		}
 
-		/* JEP 91 - Delayed Delivery
-		 */
-		with ( this.Time )
+		/* Initialize Stamp with current time (fallback)
+		*/
 		{
-			var Y = getFullYear().toString();
-			var M = (getMonth() + 1).toString();
-			var D = getDate().toString();
-			var h = getHours().toString();
-			var m = getMinutes().toString();
-			var s = getSeconds().toString();
+			var now = this.Time;
+			var Y = now.getFullYear().toString();
+			var M = (now.getMonth() + 1).toString();
+			var D = now.getDate().toString();
+			var h = now.getHours().toString();
+			var m = now.getMinutes().toString();
+			var s = now.getSeconds().toString();
 			this.Stamp = Y + ( M.length > 1 ? '' : '0' ) + M + ( D.length > 1 ? '' : '0' ) + D + 'T' + ( h.length > 1 ? '' : '0' ) + h + ( m.length > 1 ? ':' : ':0' ) + m + ( s.length > 1 ? ':' : ':0' ) + s;
 		}
-		if ( node = dom.selectSingleNode( '/message/x[@xmlns = "jabber:x:delay" and @stamp]' ) )
+
+		/* XEP-0203: Delayed Delivery (modern) — robust for MSXML/IE
+		*/
+		var delayFound = false;
+		var messageChildren = dom.documentElement.childNodes;
+		for (var i = 0; i < messageChildren.length; i++)
 		{
-			var t = node.getAttribute( 'stamp' );
-			if ( ( /^\d{8}T\d{2}:\d{2}:\d{2}/ ).test( t ) )
-				with ( this.Time )
+			var child = messageChildren.item(i);
+			if (child.nodeType === 1 && child.nodeName === 'delay')
+			{
+				if (child.namespaceURI === 'urn:xmpp:delay' || child.getAttribute('xmlns') === 'urn:xmpp:delay')
 				{
-					setUTCFullYear( t.substr( 0, 4 ) );
-					setUTCMonth( t.substr( 4, 2 ) - 1 );
-					setUTCDate( t.substr( 6, 2 ) );
-					setUTCHours( t.substr( 9, 2 ) );
-					setUTCMinutes( t.substr( 12, 2 ) );
-					setUTCSeconds( t.substr( 15, 2 ) );
-					var Y = getFullYear().toString();
-					var M = (getMonth() + 1).toString();
-					var D = getDate().toString();
-					var h = getHours().toString();
-					var m = getMinutes().toString();
-					var s = getSeconds().toString();
-					this.Stamp = Y + ( M.length > 1 ? '' : '0' ) + M + ( D.length > 1 ? '' : '0' ) + D + 'T' + ( h.length > 1 ? '' : '0' ) + h + ( m.length > 1 ? ':' : ':0' ) + m + ( s.length > 1 ? ':' : ':0' ) + s;
+					var stampAttr = child.getAttribute('stamp');
+					if (stampAttr)
+					{
+						// Парсим вручную: 2026-02-09T14:01:33.242Z → [2026,02,09,14,01,33]
+						var match = stampAttr.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/);
+						if (match)
+						{
+							var d = new Date(Date.UTC(
+										parseInt(match[1], 10),     // год
+										parseInt(match[2], 10) - 1, // месяц (0-based!)
+										parseInt(match[3], 10),     // день
+										parseInt(match[4], 10),     // час
+										parseInt(match[5], 10),     // минута
+										parseInt(match[6], 10)      // секунда
+							));
+							if (!isNaN(d.getTime()))
+							{
+								this.Time = d;
+								var Y = d.getFullYear().toString();
+								var M = (d.getMonth() + 1).toString();
+								var D = d.getDate().toString();
+								var h = d.getHours().toString();
+								var m = d.getMinutes().toString();
+								var s = d.getSeconds().toString();
+								this.Stamp = Y + (M.length > 1 ? '' : '0') + M + (D.length > 1 ? '' : '0') + D + 'T' + (h.length > 1 ? '' : '0') + h + (m.length > 1 ? ':' : ':0') + m + (s.length > 1 ? ':' : ':0') + s;
+								delayFound = true;
+								break;
+							}
+						}
+					}
 				}
+			}
+		}
+
+		/* XEP-0091: Delayed Delivery (legacy) — only if modern not found
+		*/
+		if (!delayFound)
+		{
+			var xNode = dom.selectSingleNode('/message/x[@xmlns="jabber:x:delay" and @stamp]');
+			if (xNode)
+			{
+				var t = xNode.getAttribute('stamp');
+				if (/^\d{8}T\d{2}:\d{2}:\d{2}$/.test(t))
+				{
+					var d = new Date();
+					d.setUTCFullYear(parseInt(t.substr(0, 4), 10));
+					d.setUTCMonth(parseInt(t.substr(4, 2), 10) - 1);
+					d.setUTCDate(parseInt(t.substr(6, 2), 10));
+					d.setUTCHours(parseInt(t.substr(9, 2), 10));
+					d.setUTCMinutes(parseInt(t.substr(12, 2), 10));
+					d.setUTCSeconds(parseInt(t.substr(15, 2), 10));
+					this.Time = d;
+					var Y = d.getFullYear().toString();
+					var M = (d.getMonth() + 1).toString();
+					var D = d.getDate().toString();
+					var h = d.getHours().toString();
+					var m = d.getMinutes().toString();
+					var s = d.getSeconds().toString();
+					this.Stamp = Y + (M.length > 1 ? '' : '0') + M + (D.length > 1 ? '' : '0') + D + 'T' + (h.length > 1 ? '' : '0') + h + (m.length > 1 ? ':' : ':0') + m + (s.length > 1 ? ':' : ':0') + s;
+				}
+			}
 		}
 
 		/* JEP 38 - Icon Styles (Extension)

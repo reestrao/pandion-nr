@@ -11,7 +11,7 @@ client.ui.idle.sensor.mouseMovement = function (arg) {
 	var that = this, idleMouseX, idleMouseY;
 	var duration = external.globals( 'idletime' );
 	this.mouseTracker = new client.utils.countdown({
-		duration: duration*1000,
+		duration: duration*60000,
 		period: 10000,
 		events: {
 			onStep: function () {

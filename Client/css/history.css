@@ -1,0 +1,177 @@
+@media screen {
+	body {
+		width: 100%;
+		height: 100%;
+		margin: 0px;
+		padding: 0px;
+		cursor: default;
+/*		background-color: PaleGreen;*/
+	}
+	button, .dial_on {
+		border: 1px solid threedlightshadow;
+		font-family: Tahoma;
+		font-size: 11px;
+		color: #333333;
+		width: 60px;
+		height: 46px;
+		padding: 4px;
+		margin: 4px 0 4px 4px;
+		line-height: 1;
+	}
+	.dial_on {
+		background-color: #D9EBFB;
+	}
+	.noscreen {
+		display: none;
+	}	
+	#log, #messages {
+/*		border-top: 2px groove;*/
+		width: 100%;
+		height: 100%;
+		overflow-y: scroll;
+		overflow-x: auto;
+		background-color: window;
+		font-family: Calibri;
+		font-size: 12pt;
+/*		overflow: hidden;*/
+	}
+	#log {
+		padding: 4px;
+		color: steelblue;
+		font-weight: bold;
+	}
+	#messages {
+		padding: 0 4px 4px 10px;
+		color: #333333;
+/*		white-space: normal;*/
+		word-wrap: break-word;
+	}
+	.date, .date-over, .date-active {
+		border: 1px solid threedlightshadow;
+		padding: 4px 4px 4px 10px;
+		margin-top: 4px;
+		width: 100%;
+		cursor: default;
+	}
+	.date {
+		background-color: aliceblue;
+	}
+	.date-over {
+		background-color: #D9EBFB;
+	}
+	.date-active {
+		background-color: #D9EBFB;
+		border-left: 5px solid #4E6887;
+		padding-left: 6px;
+	}
+	.day {
+		border: 1px solid threedlightshadow;
+		border-top-width: 0px;
+		padding: 6px;
+		padding-top: 2px;
+		cursor: text;
+	}
+	.day-over {
+		border: 1px solid threeddarkshadow;
+		border-top-width: 0px;
+		padding: 6px;
+		padding-top: 2px;
+		cursor: text;
+	}
+	.recv, .send {
+		width: 100%;
+		font-family: Calibri;
+		font-size: 12pt;
+		font-weight: bold;
+		border-bottom: 1px solid #d3d5d6;
+		text-overflow: ellipsis;
+		overflow: hidden;
+		padding-top: 2px;
+	}
+	.recv {
+		color: #009040; /*00B050*/
+	}
+	.send {
+		color: #cc3333;
+	}
+	.statusfield {
+		border: 1px groove;
+		font-family: Tahoma;
+		font-size: 11px;
+		color: buttontext;
+		height: 18px;
+		padding: 2px 6px 2px 6px;
+	}
+	.bar {
+		text-align: left;
+		font-family: Tahoma;
+		font-size: 11px;
+		height: 24px;
+		border-width: 0px;
+		padding: 1px;
+		padding-left: 4px;
+	}
+	.bar_on {
+		text-align: left;
+		height: 24px;
+		border-width: 1px;
+		padding: 0px;
+		padding-left: 2px;
+	}
+}
+@media print {
+body {
+}
+.recv {
+	color: blue;
+	font-family: Tahoma;
+	font-size: 12px;
+	font-weight: bold;
+	width: 100%;
+	overflow: hidden;
+	padding-top: 2px;
+}
+.send {
+	color: red;
+	font-family: Tahoma;
+	font-size: 12px;
+	font-weight: bold;
+	width: 100%;
+	overflow: hidden;
+	padding-top: 2px;
+}
+.date, .date-over {
+	border-top: 1px solid threeddarkshadow;
+	border-left: 1px solid threeddarkshadow;
+	padding: 4px;
+	margin-top: 20px;
+	color: steelblue;
+	font-family: Tahoma;
+	font-size: 9pt;
+	font-weight: bold;
+	width: 100%;
+}
+.day, .day-over {
+	padding: 6px;
+	padding-top: 2px;
+}
+.noprint {
+	display: none;
+}
+.noscreen {
+	border: 1px solid threeddarkshadow;
+	padding: 20px;
+	margin-top: 20px;
+	color: steelblue;
+	font-family: Tahoma;
+	font-size: 16pt;
+	font-weight: bold;
+	width: 100%;
+}
+#log {
+	width: 100%;
+	color: #000;
+	font-family: Tahoma;
+	font-size: 8pt;
+}
+}

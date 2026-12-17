@@ -3,7 +3,7 @@ function mode_new ( mode, msg )
 	var cfg = external.globals( 'cfg' );
 	if ( mode == -1 )
 	// offline
-	{   
+	{
 		external.globals( 'XMPPReconnect' ) = false;
 		document.getElementById( 'connecting' ).style.display = 'none';
 		document.getElementById( 'rosterfield' ).style.display = 'block';

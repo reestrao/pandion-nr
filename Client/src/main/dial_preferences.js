@@ -10,11 +10,13 @@
 	else
 		with ( external.createWindow( 'preferences', external.globals( 'cwd' ) + 'preferences.html', new Array( window, section ) ) )
 		{
+			var preferencesWidth = 610;
+			var preferencesHeight = 320;
 			setTitle( external.globals( 'Translator' ).Translate( 'main', 'wnd_settings' ) );
 			setIcon( external.globals( 'cwd' ) + '..\\images\\preferences\\tools.ico' );
 			resizeable( false );
 			showMinBox( true );
-			setSize( 490, 320 );
-			setPos( ( screen.availWidth - 490 ) / 2, ( screen.availHeight - 320 ) / 2 );
+			setSize( preferencesWidth, preferencesHeight );
+			setPos( ( screen.availWidth - preferencesWidth ) / 2, ( screen.availHeight - preferencesHeight ) / 2 );
 		}
 }

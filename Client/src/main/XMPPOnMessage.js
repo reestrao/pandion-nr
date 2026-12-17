@@ -139,18 +139,18 @@ function XMPPOnMessage ( ReceivedXML )
 	else if ( Message.Type == 'headline' && Message.Attention == 'urn:xmpp:attention:0' ) 
 	{
 		Message.Body = (Message.Body.length ? Message.Body : external.globals( 'Translator' ).Translate( 'chat-container', 'receive_attention' ));
-		var Host							= Message.FromAddress.Host;
-		var Resource					= Message.FromAddress.Resource;
-		var Toaster 					= new Headline();
+		var Host					= Message.FromAddress.Host;
+		var Resource				= Message.FromAddress.Resource;
+		var Toaster 				= new Headline();
 		Toaster.Message				= Message.Body;
 		Toaster.Address				= Message.FromAddress;
 		Toaster.ShowPreferences		= true;
 		Toaster.PreferenceSection	= 'privacy';
-		Toaster.OpenConversation 	= Message.FromAddress;
-		Toaster.CloseOnOptions     = false;
-		Toaster.AutoClose				= false;
+		Toaster.OpenConversation	= Message.FromAddress;
+		Toaster.CloseOnOptions		= false;
+		Toaster.AutoClose			= false;
 		Toaster.Archive				= false;
-		Toaster.HtmlFile				= 'attention.html'
+		Toaster.HtmlFile			= 'attention.html'
 		
 		if ( external.globals( 'ClientRoster' ).Items.Exists( ShortAddress ) )
 		{

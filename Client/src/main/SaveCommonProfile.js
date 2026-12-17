@@ -17,7 +17,7 @@ function SaveCommonProfile ()
 	Data.Add( 'welcomescreen', external.globals( 'welcomescreen' ) );
 	Data.Add( 'welcomesettings', external.globals( 'welcomesettings' ) );
 	Data.Add( 'theme', external.globals( 'theme' ) );
-	Data.Add( 'idletime', external.globals( 'idletime' ));
+//	Data.Add( 'idletime', external.globals( 'idletime' ));
 
 	// Querying position/size requires the main dialog to be visible.
 	external.wnd.restore();

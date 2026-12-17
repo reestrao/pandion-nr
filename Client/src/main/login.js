@@ -73,4 +73,51 @@ function login ( Address, Password )
 	/* Connect to the server
 	 */
 	mode_new( parseInt( cfg( 'lastmode' ), 10 ), cfg( 'lastmsg' ) );
+	
+	/* Переключение между режимами: ростер и чаты в одном окне или в разных
+	 */
+	var OneWindowMode = external.globals( 'cfg' ).Item( 'onewindow' ).toString() == 'true';
+	ApplyOneWindowLayout( OneWindowMode );
+}
+
+	
+function ApplyOneWindowLayout( OneWindowMode )
+{
+	var chatTD   = document.getElementById( 'chat-content' );
+	var rosterTD = document.getElementById( 'roster-content' );
+	var tabbarTD = document.getElementById( 'tab-bar' );
+
+	if (OneWindowMode)
+	{
+		// Чаты в главном окне — chat-area нужен
+		chatTD.style.display = '';
+		rosterTD.style.width = '';       // вернётся CSS 400px
+		if ( tabbarTD ) tabbarTD.colSpan = 2;
+		var OneWindowMaximized = external.globals( 'cfg' ).Item( 'onewindow_maximized' ).toString() == 'true';
+		if ( OneWindowMaximized )
+		{
+			external.wnd.Maximize();
+		} else {
+			var cfg = external.globals( 'cfg' );
+			cfg( 'onewindow_width' ) = Math.max( 800, parseInt( cfg( 'onewindow_width' ), 10 ) );
+			cfg( 'onewindow_height' ) = Math.max( 600, parseInt( cfg( 'onewindow_height' ), 10 ) );
+			cfg( 'onewindow_left' ) = Math.max( 200, parseInt( cfg( 'onewindow_left' ), 10 ) );
+			cfg( 'onewindow_top' ) = Math.max( 100, parseInt( cfg( 'onewindow_top' ), 10 ) );
+			external.wnd.setPos( cfg( 'onewindow_left' ), cfg( 'onewindow_top' ) );
+			external.wnd.setSize( cfg( 'onewindow_width' ), cfg( 'onewindow_height' ) );
+		}
+	} else {
+		// Чаты в отдельных окнах — chat-area пустой, скрываем
+		chatTD.style.display = 'none';
+		rosterTD.style.width = '100%';   // растягиваем ростер
+		if ( tabbarTD ) tabbarTD.colSpan = 1;
+	}
+
+	// На MSHTML иногда полезно пнуть перерасчёт лэйаута
+	var tbl = document.getElementById( 'content-dialog' );
+	if (tbl)
+	{
+		tbl.style.display = 'none';
+		tbl.style.display = '';
+	}
 }
